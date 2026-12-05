@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULIS INNO - Đăng nhập VNU ID & InnoHub</title>
+
+    <!-- Fonts & Tailwind CSS qua CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', '"Segoe UI"', 'Arial', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- React, ReactDOM & Babel Standalone -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ================= GIAO DIỆN MÀN HÌNH ĐĂNG NHẬP ================= */
+        #login-screen {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(120deg, #15345f, #174b9e);
+            font-family: "Segoe UI", "Be Vietnam Pro", Arial, sans-serif;
+        }
+
+        .login-container {
+            width: 1040px;
+            min-height: 730px;
+            display: flex;
+            background: white;
+            border-radius: 27px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .left {
+            width: 42%;
+            padding: 38px 36px;
+            color: white;
+            background: linear-gradient(145deg, #173b6d, #102b52);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .domain {
+            display: inline-block;
+            width: fit-content;
+            padding: 10px 16px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.13);
+            color: #f5d36c;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .left h1 {
+            font-size: 34px;
+            line-height: 1.2;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .description {
+            color: #c5d3e8;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .features {
+            margin-top: 52px;
+        }
+
+        .feature {
+            display: flex;
+            gap: 14px;
+            padding: 18px 15px;
+            margin-bottom: 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .feature-icon {
+            font-size: 23px;
+        }
+
+        .feature h3 {
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .feature p {
+            color: #c5d3e8;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .login-footer {
+            margin-top: auto;
+            padding-top: 22px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            color: #9eb2ce;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .right {
+            width: 58%;
+            padding: 48px 45px;
+            background: white;
+        }
+
+        .label {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #eef4ff;
+            color: #2868c9;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .right h2 {
+            margin-top: 18px;
+            font-size: 29px;
+            color: #172033;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            margin-top: 7px;
+            margin-bottom: 27px;
+            color: #858b95;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .account {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 17px 16px;
+            margin-bottom: 13px;
+            border: 1px solid #e8edf3;
+            border-radius: 17px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .account:hover {
+            border-color: #6697ed;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(40, 104, 215, 0.1);
+        }
+
+        .account.active {
+            border: 2px solid #3474df;
+            padding: 16px 15px;
+            background: #fbfdff;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 13px;
+            background: #17365f;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .avatar.gray { background: #394a5c; }
+        .avatar.purple { background: #5036c8; }
+
+        .account-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .name-line {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 5px;
+        }
+
+        .name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #172033;
+        }
+
+        .role {
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: #f0f2f4;
+            border: 1px solid #e2e6eb;
+            color: #66707c;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .role.leader {
+            background: #fff4d6;
+            border-color: #f2dfa1;
+            color: #93651d;
+        }
+
+        .student-id {
+            margin-bottom: 5px;
+            color: #7d8591;
+            font-size: 12px;
+        }
+
+        .permission {
+            color: #6e7b8d;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .arrow {
+            width: 27px;
+            height: 27px;
+            min-width: 27px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #aab4c1;
+            border-radius: 50%;
+            color: #8995a5;
+            font-size: 20px;
+        }
+
+        .account.active .arrow {
+            border-color: #2868d7;
+            color: #2868d7;
+        }
+
+        .notice {
+            display: flex;
+            gap: 11px;
+            margin-top: 27px;
+            padding: 15px;
+            border-radius: 14px;
+            background: #f7f9fc;
+            color: #7c8797;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .notice-icon {
+            color: #3979d7;
+            font-size: 18px;
+        }
+
+        .notice code {
+            color: #273d5d;
+            font-weight: bold;
+        }
+
+        .login-btn {
+            width: 100%;
+            margin-top: 17px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #2868d7;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-btn:hover {
+            background: #174fae;
+        }
+
+        .result {
+            display: none;
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #b9e4cb;
+            background: #f0fbf4;
+            color: #22623d;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @media (max-width: 760px) {
+            #login-screen { padding: 12px; }
+            .login-container { flex-direction: column; width: 100%; }
+            .left, .right { width: 100%; padding: 28px 23px; }
+            .left h1 { font-size: 28px; }
+            .features, .login-footer { margin-top: 25px; }
+            .right h2 { font-size: 25px; }
+        }
+
+        @media (max-width: 430px) {
+            .account { gap: 10px; padding: 13px 10px; }
+            .avatar { width: 43px; height: 43px; min-width: 43px; }
+            .name { font-size: 14px; }
+            .role { font-size: 9px; }
+            .student-id, .permission { font-size: 10px; }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= MÀN HÌNH 1: ĐĂNG NHẬP VNU ID ================= -->
+<div id="login-screen">
+    <div class="login-container">
+        <section class="left">
+            <div class="domain">INNO.ULIS.VNU.EDU.VN</div>
+            <h1>
+                Hệ sinh thái Đổi mới<br>
+                Sáng tạo &amp; Khởi nghiệp
+            </h1>
+            <p class="description">
+                Trường Đại học Ngoại ngữ - Đại học Quốc gia Hà Nội
+                (ULIS - VNU). Nền tảng quản lý dự án, kết nối cố vấn
+                và đánh giá năng lực đổi mới sáng tạo chuẩn hóa.
+            </p>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🛡️</div>
+                    <div>
+                        <h3>Xác thực tập trung VNU ID (OIDC/OAuth 2.0)</h3>
+                        <p>Định danh tự động &amp; cách ly dữ liệu đa đội thi (Tenant Isolation).</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">▱</div>
+                    <div>
+                        <h3>Kiến trúc đóng gói chuyển giao</h3>
+                        <p>Sẵn sàng nhân rộng cho các đơn vị đào tạo thuộc ĐHQGHN &amp; toàn quốc.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="login-footer">
+                © 2026 Bộ phận Hỗ trợ Đổi mới sáng tạo &amp; Khởi nghiệp - ULIS VNU
+            </div>
+        </section>
+
+        <section class="right">
+            <span class="label">SINGLE SIGN-ON (SSO)</span>
+            <h2>Đăng nhập bằng VNU ID</h2>
+            <p class="subtitle">
+                Chọn tài khoản sinh viên ULIS giả lập bên dưới để kiểm thử
+                cơ chế phân quyền RBAC &amp; Session JWT:
+            </p>
+
+            <div class="accounts">
+                <button type="button" class="account active" data-id="0">
+                    <div class="avatar">MA</div>
+                    <div class="account-info">
+                        <div class="name-line">
+                            <span class="name">Nguyễn Minh Anh</span>
+                            <span class="role leader">Nhóm trưởng (Team Leader)</span>
+                        </div>
+                        <div class="student-id">MSSV: 25042260 • 25042260@vnu.edu.vn</div>
+                        <div class="permission">Đơn vị: ULIS - ĐH Ngoại ngữ • Toàn quyền xác nhận &amp; quản lý nhóm</div>
+                    </div>
+                    <div class="arrow">›</div>
+                </button>
+
+                <button type="button" class="account" data-id="1">
+                    <div class="avatar gray">ĐA</div>
+                    <div class="account-info">
+                        <div class="name-line">
+                            <span class="name">Trần Đức Anh</span>
+                            <span class="role">Thành viên (Read-Only + Q&amp;A)</span>
+                        </div>
+                        <div class="student-id">MSSV: 25041189 • 25041189@vnu.edu.vn</div>
+                        <div class="permission">Đơn vị: ULIS - ĐH Ngoại ngữ • Giới hạn quyền xác nhận đại diện</div>
+                    </div>
+                    <div class="arrow">›</div>
+                </button>
+
+                <button type="button" class="account" data-id="2">
+                    <div class="avatar purple">ĐM</div>
+                    <div class="account-info">
+                        <div class="name-line">
+                            <span class="name">Lê An Đức Minh</span>
+                            <span class="role">Thành viên (Read-Only + Q&amp;A)</span>
+                        </div>
+                        <div class="student-id">MSSV: 25043042 • 25043042@vnu.edu.vn</div>
+                        <div class="permission">Đơn vị: ULIS - ĐH Ngoại ngữ • Giới hạn quyền xác nhận đại diện</div>
+                    </div>
+                    <div class="arrow">›</div>
+                </button>
+            </div>
+
+            <div class="notice">
+                <div class="notice-icon">ⓘ</div>
+                <div>
+                    Hệ thống tự động đối chiếu <code>vnu_id</code> với bảng
+                    <code>team_members</code> để gán <code>team_id: ULIS-INNO-2026-09</code>.
+                </div>
+            </div>
+
+            <button type="button" class="login-btn" id="loginBtn">
+                Tiếp tục với tài khoản đã chọn →
+            </button>
+
+            <div class="result" id="result"></div>
+        </section>
+    </div>
+</div>
+
+<!-- ================= MÀN HÌNH 2: ỨNG DỤNG ULIS INNOHUB ================= -->
+<div id="innohub-root" style="display: none;"></div>
+
+<script>
+    const LOGIN_ACCOUNTS = [
+        {
+            id: 0,
+            initials: "MA",
+            vnu_id: "VNU-ULIS-25042260",
+            student_code: "25042260",
+            full_name: "Nguyễn Minh Anh",
+            vnu_email: "25042260@vnu.edu.vn",
+            unit_code: "ULIS - Khoa Tiếng Việt & Văn hóa Việt Nam",
+            cohort: "K67",
+            role: "TEAM_LEADER",
+            role_label: "Nhóm trưởng (Team Leader)",
+            permission: "Toàn quyền xác nhận và quản lý nhóm",
+            team_id: "TEAM-ULIS-2026-08",
+            team_name: "VietTone AI Research Group",
+            project_title: "Ứng dụng AI nhận diện giọng nói hỗ trợ luyện phát âm thanh điệu tiếng Việt cho sinh viên quốc tế",
+            advisor: "PGS.TS. Phạm Thị Thanh Hương",
+            members: [
+                { name: "Nguyễn Minh Anh", code: "25042260", faculty: "Khoa Tiếng Việt & Văn hóa Việt Nam" },
+                { name: "Lê An Đức Minh", code: "25042189", faculty: "Khoa Ngôn ngữ và Văn hóa Anh" },
+                { name: "Trần Đức Anh", code: "25042314", faculty: "Khoa Giáo dục Quốc tế" }
+            ]
+        },
+        {
+            id: 1,
+            initials: "ĐA",
+            vnu_id: "VNU-ULIS-25041189",
+            student_code: "25041189",
+            full_name: "Trần Đức Anh",
+            vnu_email: "25041189@vnu.edu.vn",
+            unit_code: "ULIS - Khoa Giáo dục Quốc tế",
+            cohort: "K67",
+            role: "MEMBER_RO_QA",
+            role_label: "Thành viên (Read-Only + Q&A)",
+            permission: "Chỉ đọc dữ liệu và tham gia hỏi đáp",
+            team_id: "TEAM-ULIS-2026-08",
+            team_name: "VietTone AI Research Group",
+            project_title: "Ứng dụng AI nhận diện giọng nói hỗ trợ luyện phát âm thanh điệu tiếng Việt cho sinh viên quốc tế",
+            advisor: "PGS.TS. Phạm Thị Thanh Hương",
+            members: [
+                { name: "Nguyễn Minh Anh", code: "25042260", faculty: "Khoa Tiếng Việt & Văn hóa Việt Nam" },
+                { name: "Lê An Đức Minh", code: "25042189", faculty: "Khoa Ngôn ngữ và Văn hóa Anh" },
+                { name: "Trần Đức Anh", code: "25042314", faculty: "Khoa Giáo dục Quốc tế" }
+            ]
+        },
+        {
+            id: 2,
+            initials: "ĐM",
+            vnu_id: "VNU-ULIS-25043042",
+            student_code: "25043042",
+            full_name: "Lê An Đức Minh",
+            vnu_email: "25043042@vnu.edu.vn",
+            unit_code: "ULIS - Khoa Ngôn ngữ và Văn hóa Anh",
+            cohort: "K67",
+            role: "MEMBER_RO_QA",
+            role_label: "Thành viên (Read-Only + Q&A)",
+            permission: "Chỉ đọc dữ liệu và tham gia hỏi đáp",
+            team_id: "TEAM-ULIS-2026-08",
+            team_name: "VietTone AI Research Group",
+            project_title: "Ứng dụng AI nhận diện giọng nói hỗ trợ luyện phát âm thanh điệu tiếng Việt cho sinh viên quốc tế",
+            advisor: "PGS.TS. Phạm Thị Thanh Hương",
+            members: [
+                { name: "Nguyễn Minh Anh", code: "25042260", faculty: "Khoa Tiếng Việt & Văn hóa Việt Nam" },
+                { name: "Lê An Đức Minh", code: "25042189", faculty: "Khoa Ngôn ngữ và Văn hóa Anh" },
+                { name: "Trần Đức Anh", code: "25042314", faculty: "Khoa Giáo dục Quốc tế" }
+            ]
+        }
+    ];
+
+    let selectedLoginIndex = 0;
+
+    function enterInnoHub(userObj) {
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("innohub-root").style.display = "block";
+        window.dispatchEvent(new CustomEvent("ulis:login", { detail: userObj }));
+    }
+
+    function logoutToLoginScreen() {
+        document.getElementById("innohub-root").style.display = "none";
+        document.getElementById("login-screen").style.display = "flex";
+        document.getElementById("result").classList.remove("show");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const accountButtons = document.querySelectorAll("#login-screen .account");
+        const resultBox = document.getElementById("result");
+        const loginBtn = document.getElementById("loginBtn");
+
+        accountButtons.forEach((button, index) => {
+            button.addEventListener("click", function () {
+                selectedLoginIndex = index;
+                accountButtons.forEach(item => item.classList.remove("active"));
+                this.classList.add("active");
+                resultBox.classList.remove("show");
+            });
+
+            button.addEventListener("dblclick", function () {
+                selectedLoginIndex = index;
+                enterInnoHub(LOGIN_ACCOUNTS[selectedLoginIndex]);
+            });
+        });
+
+        loginBtn.addEventListener("click", function () {
+            const user = LOGIN_ACCOUNTS[selectedLoginIndex];
+            resultBox.innerHTML = `
+                <strong>✓ Đăng nhập mô phỏng thành công! Đang mở ULIS InnoHub...</strong><br>
+                Xin chào: ${user.full_name}<br>
+                Email: ${user.vnu_email}<br>
+                Vai trò: ${user.role_label}<br>
+                Quyền truy cập: ${user.permission}
+            `;
+            resultBox.classList.add("show");
+            setTimeout(() => enterInnoHub(user), 220);
+        });
+    });
+</script>
+
+<script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const ULIS_DEPARTMENTS = [
+        { id: 1, code: 'ARABIC', name: 'Khoa Ngôn ngữ và Văn hóa Ả Rập' },
+        { id: 2, code: 'ENGLISH', name: 'Khoa Ngôn ngữ và Văn hóa Anh' },
+        { id: 3, code: 'CHINESE', name: 'Khoa Ngôn ngữ và Văn hóa Trung Quốc' },
+        { id: 4, code: 'JAPANESE', name: 'Khoa Ngôn ngữ và Văn hóa Nhật Bản' },
+        { id: 5, code: 'KOREAN', name: 'Khoa Ngôn ngữ và Văn hóa Hàn Quốc' },
+        { id: 6, code: 'FRENCH', name: 'Khoa Ngôn ngữ và Văn hóa Pháp' },
+        { id: 7, code: 'GERMAN', name: 'Khoa Ngôn ngữ và Văn hóa Đức' },
+        { id: 8, code: 'RUSSIAN', name: 'Khoa Ngôn ngữ và Văn hóa Nga' },
+        { id: 9, code: 'PSYCHOLOGY', name: 'Khoa Tâm lý Giáo dục – Khai phóng' },
+        { id: 10, code: 'INT_EDU', name: 'Khoa Giáo dục Quốc tế' },
+        { id: 11, code: 'VIET_SEA', name: 'Khoa Ngôn ngữ – Văn hóa Việt Nam và Đông Nam Á' },
+    ];
+
+    const AWARD_TOOLTIPS = {
+        NHAT: 'Ghi nhận công trình xuất sắc toàn diện về tính mới, phương pháp nghiên cứu chặt chẽ và giá trị ứng dụng cao.',
+        NHI: 'Ghi nhận công trình có chất lượng chuyên môn tốt, lập luận vững vàng và đóng góp rõ nét cho lĩnh vực.',
+        BA: 'Ghi nhận công trình đáp ứng đầy đủ chuẩn mực khoa học, có hướng tiếp cận rõ ràng và kết quả khả thi.',
+        KHUYEN_KHICH: 'Ghi nhận công trình có ý tưởng tốt và tiềm năng phát triển, khuyến khích nhóm tiếp tục hoàn thiện ở các đợt sau.'
+    };
+
+    const AWARD_LABELS = {
+        NHAT: { label: 'Giải Nhất', badge: 'bg-amber-100 text-amber-800 border-amber-300' },
+        NHI: { label: 'Giải Nhì', badge: 'bg-sky-100 text-sky-800 border-sky-300' },
+        BA: { label: 'Giải Ba', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+        KHUYEN_KHICH: { label: 'Giải Khuyến khích', badge: 'bg-slate-100 text-slate-700 border-slate-300' },
+    };
+
+    const MODULE1_DATA = {
+        round: 'Vòng Bán kết — Giải thưởng NCKH & ĐMST Sinh viên ULIS 2026',
+        version: 'v1.1 (Đã hiệu chuẩn lúc 14:20)',
+        completed_judges: 3,
+        total_judges: 3,
+        judges: [
+            {
+                id: 'J01',
+                real_name: 'PGS.TS. Nguyễn Hoàng Long (Chủ tịch HĐ)',
+                anon_name: 'Giám khảo 01 (Chủ tịch HĐ)',
+                scores: { innovation: 9.2, feasibility: 8.6, impact: 9.0, presentation: 9.1 },
+                strengths: 'Ý tưởng giải quyết trúng điểm nghẽn thanh điệu tiếng Việt cho lưu học sinh. Bộ dữ liệu thu âm mẫu 6 thanh điệu bước đầu có độ sạch cao.',
+                gaps: 'Chưa làm rõ độ trễ phản hồi (latency) khi chạy mô hình nhận diện âm vị trên thiết bị di động cấu hình trung bình.',
+                roadmap: [
+                    'Bổ sung thực nghiệm kiểm thử độ trễ trên ít nhất 30 sinh viên quốc tế tại Khoa Việt Nam học.',
+                    'So sánh trực tiếp tỷ lệ nhận diện đúng giữa mô hình đề xuất với Google Speech-to-Text.'
+                ],
+                attachment: { name: 'NhanXet_ChiTiet_GK01_Annotations.pdf', size: '1.4 MB' }
+            },
+            {
+                id: 'J02',
+                real_name: 'TS. Trần Thị Mai Anh (Ủy viên Phản biện)',
+                anon_name: 'Giám khảo 02 (Ủy viên Phản biện)',
+                scores: { innovation: 8.8, feasibility: 6.0, impact: 8.7, presentation: 8.9 },
+                strengths: 'Cách tiếp cận liên ngành giữa Ngữ âm học thực nghiệm và AI rất thuyết phục. Giao diện học tập thân thiện, trực quan.',
+                gaps: 'Điểm Khả thi cần lưu ý: Chi phí thuê máy chủ GPU xử lý giọng nói thời gian thực chưa được hạch toán trong mô hình tài chính.',
+                roadmap: [
+                    'Tính toán lại bảng dự toán chi phí vận hành server cho 500 người dùng đồng thời.',
+                    'Đề xuất phương án tối ưu hóa mô hình nhẹ (Quantization) để giảm tải server.'
+                ],
+                attachment: { name: 'GopY_MoHinhTaiChinh_GK02.docx', size: '820 KB' }
+            },
+            {
+                id: 'J03',
+                real_name: 'ThS. Lê Quang Khải (Thư ký HĐ)',
+                anon_name: 'Giám khảo 03 (Thư ký HĐ)',
+                scores: { innovation: 9.0, feasibility: 8.8, impact: 8.8, presentation: 9.3 },
+                strengths: 'Phần trình bày (Pitching) mạch lạc, demo trực tiếp tại hội đồng ấn tượng, nhóm phối hợp ăn ý giữa các thành viên.',
+                gaps: 'Phần tổng quan nghiên cứu (Literature Review) cần trích dẫn thêm các công trình về ngữ âm tiếng Việt giai đoạn 2023–2025.',
+                roadmap: [
+                    'Cập nhật 5–7 tài liệu tham khảo chuẩn APA 7 từ Thư viện số ULIS Inno-Repository.'
+                ],
+                attachment: { name: 'BienBan_GopY_TrinhBay_GK03.pdf', size: '950 KB' }
+            }
+        ],
+        benchmark: { innovation: 7.4, feasibility: 7.1, impact: 7.3, presentation: 7.6 },
+        top10: { innovation: 9.1, feasibility: 8.9, impact: 9.0, presentation: 9.2 },
+        trend: [
+            { stage: 'Vòng Đề cương', score: 7.65 },
+            { stage: 'Vòng Sơ loại', score: 8.20 },
+            { stage: 'Vòng Bán kết (Hiện tại)', score: 8.63 },
+            { stage: 'Mục tiêu Chung kết', score: 9.20 }
+        ]
+    };
+
+    const INITIAL_PANELS = [
+        {
+            id: 'PANEL-01',
+            name: 'Tiểu ban 01: Ngôn ngữ học Ứng dụng & Công nghệ Giáo dục (EdTech/AI)',
+            room: 'Phòng 304 - Nhà A1 (Xuân Thủy)',
+            session: 'Ca Sáng · 08:00 – 11:30 (20/05/2026)',
+            match_rate: 96.2,
+            chair: { id: 'L01', name: 'PGS.TS. Nguyễn Hoàng Long', unit: 'Khoa NN&VH Anh' },
+            secretary: { id: 'L02', name: 'ThS. Lê Quang Khải', unit: 'Trung tâm CNTT & Học liệu' },
+            reviewer: { id: 'L03', name: 'TS. Trần Thị Mai Anh', unit: 'Khoa Giáo dục Quốc tế' },
+            teams: [
+                { id: 'T01', time: '08:00 - 08:30', name: 'VietTone AI (Nguyễn Minh Anh - 25042260)', advisor_id: 'L05', advisor_name: 'PGS.TS. Phạm Thị Thanh Hương', domain: 'AI & Ngữ âm' },
+                { id: 'T02', time: '08:30 - 09:00', name: 'DeutschGame B1 (Hoàng Gia Linh)', advisor_id: 'L06', advisor_name: 'TS. Vũ Minh Đức', domain: 'Gamification Ngôn ngữ' },
+                { id: 'T03', time: '09:15 - 09:45', name: 'CorpLex ESG Trung-Việt (Phạm Quốc Bảo)', advisor_id: 'L07', advisor_name: 'TS. Ngô Thu Trang', domain: 'Ngôn ngữ học khối liệu' },
+            ]
+        },
+        {
+            id: 'PANEL-02',
+            name: 'Tiểu ban 02: Văn hóa Liên ngành, Du lịch Bền vững & Đổi mới Sáng tạo',
+            room: 'Phòng 402 - Nhà A1 (Xuân Thủy)',
+            session: 'Ca Chiều · 13:30 – 17:00 (20/05/2026)',
+            match_rate: 93.0,
+            chair: { id: 'L04', name: 'PGS.TS. Đặng Minh Tuấn', unit: 'Khoa NN&VH Pháp' },
+            secretary: { id: 'L08', name: 'ThS. Bùi Phương Thảo', unit: 'Khoa Tâm lý GD Khai phóng' },
+            reviewer: { id: 'L05', name: 'PGS.TS. Phạm Thị Thanh Hương', unit: 'Khoa Việt Nam học' },
+            teams: [
+                { id: 'T04', time: '13:30 - 14:00', name: 'HeritageVR Bát Tràng (Trần Hoàng Nam)', advisor_id: 'L09', advisor_name: 'TS. Nguyễn Lan Chi', domain: 'Du lịch VR đa ngôn ngữ' },
+                { id: 'T05', time: '14:00 - 14:30', name: 'Hallyu Green GenZ (Lê Thu Hà)', advisor_id: 'L10', advisor_name: 'TS. Kim Eun-ji', domain: 'Văn hóa & Tiêu dùng xanh' },
+                { id: 'T06', time: '14:45 - 15:15', name: 'ArabBridge TikTok (Đỗ Hải Đăng)', advisor_id: 'L11', advisor_name: 'ThS. Lê Văn Hùng', domain: 'Truyền thông liên văn hóa' },
+            ]
+        }
+    ];
+
+    const SUBSTITUTE_LECTURERS = [
+        { id: 'L05', name: 'PGS.TS. Phạm Thị Thanh Hương', unit: 'Khoa Việt Nam học', match: 95, note: 'Lưu ý: Là GVHD của nhóm VietTone AI (T01)' },
+        { id: 'L12', name: 'TS. Đinh Hoàng Yến', unit: 'Khoa NN&VH Anh', match: 92, note: 'Rảnh Ca Sáng · Chuyên môn EdTech & Ngôn ngữ' },
+        { id: 'L13', name: 'PGS.TS. Trịnh Quốc Bảo', unit: 'Khoa NN&VH Nhật Bản', match: 89, note: 'Rảnh Ca Sáng · Chuyên môn Xử lý ngôn ngữ tự nhiên' },
+    ];
+
+    const REPOSITORY_PROJECTS = [
+        {
+            id: 'REPO-01',
+            slug: 'chuyen-dich-van-hoa-trong-dich-thuat-van-hoc-anh-viet',
+            title: 'Chiến lược chuyển dịch yếu tố đặc thù văn hóa (CSIs) trong bản dịch tiểu thuyết đương đại Anh – Việt',
+            abstract: 'Nghiên cứu khảo sát 450 đơn vị từ ngữ mang đậm dấu ấn văn hóa trong các tác phẩm văn học đương đại Anh – Mỹ được dịch sang tiếng Việt giai đoạn 2020–2025.',
+            keywords: ['chuyển dịch văn hóa', 'dịch thuật', 'văn học đương đại', 'ngoại lai hóa'],
+            category_type: 'NCKH',
+            department_id: 2,
+            award_rank: 'NHAT',
+            batch_year: 2025,
+            batch_number: 2,
+            authors: ['Nguyễn Thị Khánh Linh', 'Trần Minh Quân', 'Phạm Thu Trang'],
+            advisor: 'PGS.TS. Vũ Thị Hoàng Mai',
+            files: {
+                dctt: { name: 'DCTT_ChuyenDichVanHoa_2025.pdf', size: '1.1 MB', available: true },
+                bctt: { name: 'BCTT_KhaoSatNguLieu_2025.pdf', size: '2.4 MB', available: true },
+                bctv: { name: 'BCTV_ToanVan_GiaiNhat_2025.pdf', size: '4.8 MB', available: true },
+            }
+        },
+        {
+            id: 'REPO-02',
+            slug: 'ung-dung-ai-trong-day-hoc-ky-nang-noi-tieng-han',
+            title: 'Ứng dụng AI tạo sinh (Generative AI) trong thiết kế tình huống giao tiếp mô phỏng nhằm nâng cao kỹ năng nói tiếng Hàn cho sinh viên năm hai',
+            abstract: 'Đề tài xây dựng hệ thống kịch bản hội thoại tương tác ứng dụng mô hình ngôn ngữ lớn được tinh chỉnh theo khung năng lực TOPIK.',
+            keywords: ['ứng dụng AI trong dạy học', 'kỹ năng nói tiếng Hàn', 'TOPIK', 'EdTech'],
+            category_type: 'NCKH',
+            department_id: 5,
+            award_rank: 'NHAT',
+            batch_year: 2025,
+            batch_number: 3,
+            authors: ['Lê Phương Anh', 'Đỗ Gia Hân'],
+            advisor: 'TS. Nguyễn Thùy Dương',
+            files: {
+                dctt: { name: 'DCTT_AI_TiengHan_2025.pdf', size: '980 KB', available: true },
+                bctt: null,
+                bctv: { name: 'BCTV_AI_GiaoTiepTiengHan.pdf', size: '3.9 MB', available: true },
+            }
+        },
+        {
+            id: 'REPO-03',
+            slug: 'nen-tang-ket-noi-tinh-nguyen-vien-du-lich-di-san-ulis-guide',
+            title: 'ULIS Heritage Guide: Nền tảng kết nối sinh viên ngoại ngữ làm hướng dẫn viên du lịch di sản bền vững cho du khách quốc tế tại Hà Nội',
+            abstract: 'Dự án đổi mới sáng tạo kết hợp mô hình kinh tế chia sẻ và đào tạo thực hành nghề nghiệp cho sinh viên 8 khoa ngôn ngữ tại ULIS.',
+            keywords: ['khởi nghiệp', 'du lịch bền vững', 'thế hệ Gen Z', 'đa ngôn ngữ'],
+            category_type: 'DMST',
+            department_id: null,
+            award_rank: 'NHI',
+            batch_year: 2025,
+            batch_number: 4,
+            authors: ['Hoàng Minh Tú', 'Nguyễn Ngọc Diệp', 'Bùi Đức Trọng', 'Lê Hà My'],
+            advisor: 'TS. Trần Quốc Việt',
+            files: {
+                dctt: { name: 'DeAn_KhoiNghiep_ULISGuide.pdf', size: '1.5 MB', available: true },
+                bctt: { name: 'BaoCao_ThuNghiemThiTruong.pdf', size: '2.1 MB', available: true },
+                bctv: { name: 'BCTV_ULIS_Heritage_Guide.pdf', size: '5.2 MB', available: true },
+            }
+        },
+        {
+            id: 'REPO-04',
+            slug: 'dac-diem-ngu-dung-hoc-loi-xin-loi-tieng-a-rap-va-tieng-viet',
+            title: 'Nghiên cứu đối chiếu hành vi ngôn ngữ “Xin lỗi” trong giao tiếp của sinh viên Ả Rập và sinh viên Việt Nam dưới góc nhìn ngữ dụng học liên văn hóa',
+            abstract: 'Công trình phân tích chiến lược biểu đạt lời xin lỗi thông qua bảng hỏi hoàn thành diễn ngôn (DCT) với 120 nghiệm thể.',
+            keywords: ['ngữ dụng học', 'giao thoa văn hóa', 'tiếng Ả Rập', 'hành vi ngôn ngữ'],
+            category_type: 'NCKH',
+            department_id: 1,
+            award_rank: 'NHI',
+            batch_year: 2025,
+            batch_number: 2,
+            authors: ['Phạm Hải Yến', 'Trịnh Quang Minh'],
+            advisor: 'ThS. Nguyễn Thị Lan Anh',
+            files: {
+                dctt: { name: 'DCTT_NguDungHoc_ARap.pdf', size: '890 KB', available: true },
+                bctt: null,
+                bctv: { name: 'BCTV_DoiChieuLoiXinLoi_ARap_Viet.pdf', size: '3.1 MB', available: true },
+            }
+        },
+        {
+            id: 'REPO-05',
+            slug: 'anh-huong-cua-mang-xa-hoi-den-tam-ly-so-sanh-ban-than-gen-z',
+            title: 'Tác động của việc sử dụng mạng xã hội video ngắn đến xu hướng so sánh xã hội và động lực học tập ngoại ngữ của sinh viên thế hệ Gen Z',
+            abstract: 'Khảo sát định lượng trên 410 sinh viên khối ngành Khoa học Xã hội và Ngoại ngữ.',
+            keywords: ['thế hệ Gen Z', 'tâm lý giáo dục', 'mạng xã hội', 'động lực học tập'],
+            category_type: 'NCKH',
+            department_id: 9,
+            award_rank: 'BA',
+            batch_year: 2025,
+            batch_number: 1,
+            authors: ['Vũ Thảo Nguyên', 'Đặng Phương Linh', 'Nguyễn Hoàng Nam'],
+            advisor: 'TS. Lê Thị Thanh Tâm',
+            files: {
+                dctt: { name: 'DCTT_TamLyGenZ_2025.pdf', size: '1.0 MB', available: true },
+                bctt: { name: 'BCTT_DuLieuSPSS_GenZ.pdf', size: '1.8 MB', available: true },
+                bctv: null,
+            }
+        },
+        {
+            id: 'REPO-06',
+            slug: 'dich-thuat-phu-de-phim-tai-lieu-nhat-viet',
+            title: 'Đặc điểm và giải pháp xử lý kính ngữ tiếng Nhật trong dịch thuật phụ đề phim tài liệu sang tiếng Việt',
+            abstract: 'Phân tích 12 bộ phim tài liệu văn hóa – xã hội Nhật Bản được phát hành tại Việt Nam.',
+            keywords: ['dịch thuật', 'kính ngữ tiếng Nhật', 'phụ đề phim', 'chuyển dịch văn hóa'],
+            category_type: 'NCKH',
+            department_id: 4,
+            award_rank: 'KHUYEN_KHICH',
+            batch_year: 2025,
+            batch_number: 3,
+            authors: ['Trần Bảo Ngọc'],
+            advisor: 'TS. Hoàng Thị Minh Châu',
+            files: {
+                dctt: { name: 'DCTT_KinhNgu_PhuDeNhatViet.pdf', size: '760 KB', available: true },
+                bctt: null,
+                bctv: { name: 'BCTV_PhuDeNhatViet_2025.pdf', size: '2.7 MB', available: true },
+            }
+        }
+    ];
+
+    const INITIAL_TEAM_PROJECTS = [
+        {
+            id: 'PRJ-01',
+            title: 'Ứng dụng AI nhận diện giọng nói hỗ trợ luyện phát âm thanh điệu tiếng Việt cho sinh viên quốc tế',
+            short_description: 'Xây dựng trợ lý ảo phản hồi lỗi sai thanh điệu theo thời gian thực dành cho người nước ngoài học tiếng Việt trình độ sơ cấp.',
+            leader: { name: 'Nguyễn Minh Anh (MSSV: 25042260)', cohort: 'K67', faculty: 'Tiếng Việt' },
+            current_team: ['Nguyễn Minh Anh (Trưởng nhóm)', 'Lê An Đức Minh', 'Trần Đức Anh'],
+            orientation: 'Thi Khởi nghiệp ĐMST (SV-Startup) & NCKH cấp Trường',
+            faculty: 'Tiếng Việt',
+            research_field: 'Công nghệ',
+            missing_skills: ['Phân tích dữ liệu', 'Thiết kế Slide'],
+            current_members: 3,
+            max_members: 4,
+            status: 'RECRUITING',
+            attachments: [
+                { type: 'BCTV', label: 'BCTV_SoBo_VietToneAI.pdf' },
+                { type: 'PDF', label: 'DeCuong_NhanDienThanhDieu.pdf' }
+            ]
+        },
+        {
+            id: 'PRJ-02',
+            title: 'Bảo tồn và quảng bá di sản văn hóa phi vật thể làng nghề truyền thống qua nền tảng du lịch thực tế ảo (VR) đa ngôn ngữ',
+            short_description: 'Số hóa câu chuyện làng gốm Bát Tràng bằng 4 ngôn ngữ (Anh, Pháp, Nhật, Hàn) kết hợp bản đồ tương tác cho khách du lịch trẻ.',
+            leader: { name: 'Trần Hoàng Nam', cohort: 'K66', faculty: 'Tiếng Pháp' },
+            current_team: ['Trần Hoàng Nam (Trưởng nhóm)', 'Phạm Quỳnh Anh', 'Đỗ Minh Khôi'],
+            orientation: 'Giải thưởng Sinh viên NCKH Euréka',
+            faculty: 'Tiếng Pháp',
+            research_field: 'Du lịch',
+            missing_skills: ['Nghiên cứu tài liệu', 'Thiết kế Slide'],
+            current_members: 3,
+            max_members: 5,
+            status: 'RECRUITING',
+            attachments: [{ type: 'PDF', label: 'DeCuong_DuLichVR_BatTrang.pdf' }]
+        },
+        {
+            id: 'PRJ-03',
+            title: 'Phân tích tác động của văn hóa Hallyu đến hành vi tiêu dùng xanh của thế hệ Gen Z tại Hà Nội',
+            short_description: 'Nghiên cứu định lượng mối tương quan giữa thần tượng K-Pop và xu hướng sử dụng sản phẩm tái chế trong giới trẻ Việt Nam.',
+            leader: { name: 'Lê Thu Hà', cohort: 'K67', faculty: 'Tiếng Hàn' },
+            current_team: ['Lê Thu Hà (Trưởng nhóm)', 'Nguyễn Gia Bảo'],
+            orientation: 'NCKH cấp Khoa & Viết bài đăng kỷ yếu hội thảo quốc tế',
+            faculty: 'Tiếng Hàn',
+            research_field: 'Phát triển bền vững',
+            missing_skills: ['Phân tích dữ liệu'],
+            current_members: 2,
+            max_members: 3,
+            status: 'RECRUITING',
+            attachments: [{ type: 'PDF', label: 'BangHoi_KhaoSat_Hallyu_ESG.pdf' }]
+        },
+        {
+            id: 'PRJ-04',
+            title: 'Xây dựng bộ từ điển thuật ngữ chuyên ngành Phát triển bền vững (ESG) song ngữ Trung - Việt cho doanh nghiệp xuất nhập khẩu',
+            short_description: 'Chuẩn hóa hệ thống thuật ngữ kinh tế xanh và báo cáo ESG nhằm hỗ trợ sinh viên biên phiên dịch và doanh nghiệp vừa và nhỏ.',
+            leader: { name: 'Phạm Quốc Bảo', cohort: 'K66', faculty: 'Tiếng Trung' },
+            current_team: ['Phạm Quốc Bảo (Trưởng nhóm)', 'Lý Thanh Thảo'],
+            orientation: 'NCKH cấp Bộ',
+            faculty: 'Tiếng Trung',
+            research_field: 'Ngôn ngữ',
+            missing_skills: ['Nghiên cứu tài liệu', 'Phân tích dữ liệu'],
+            current_members: 2,
+            max_members: 4,
+            status: 'RECRUITING',
+            attachments: [{ type: 'PDF', label: 'DanhMuc_ThuatNgu_ESG_TrungViet.pdf' }]
+        },
+        {
+            id: 'PRJ-05',
+            title: 'Đánh giá mức độ căng thẳng học thuật (Academic Burnout) và nhu cầu tham vấn tâm lý của sinh viên năm nhất khối ngành Ngoại ngữ',
+            short_description: 'Khảo sát thực trạng lo âu ngoại ngữ và đề xuất mô hình câu lạc bộ hỗ trợ tâm lý đồng đẳng trong trường đại học.',
+            leader: { name: 'Vũ Mai Phương', cohort: 'K67', faculty: 'Tâm lý giáo dục khai phóng' },
+            current_team: ['Vũ Mai Phương', 'Trần Ngọc Ánh', 'Hoàng Đức Duy', 'Lê Minh Châu'],
+            orientation: 'NCKH cấp Trường',
+            faculty: 'Tâm lý giáo dục khai phóng',
+            research_field: 'Văn hóa',
+            missing_skills: [],
+            current_members: 4,
+            max_members: 4,
+            status: 'FULL',
+            attachments: [{ type: 'BCTV', label: 'BaoCao_TienKhaThi_TamLyULIS.pdf' }]
+        },
+        {
+            id: 'PRJ-06',
+            title: 'Chiến lược truyền thông liên văn hóa trên nền tảng TikTok nhằm thúc đẩy giao lưu giáo dục giữa sinh viên Việt Nam và khối các nước Ả Rập',
+            short_description: 'Phân tích nội dung sáng tạo số giúp xóa bỏ định kiến văn hóa và tăng cường kết nối học bổng trao đổi sinh viên.',
+            leader: { name: 'Đỗ Hải Đăng', cohort: 'K66', faculty: 'Tiếng Ả Rập' },
+            current_team: ['Đỗ Hải Đăng (Trưởng nhóm)', 'Nguyễn Khánh Vy'],
+            orientation: 'Cuộc thi Ý tưởng Sáng tạo Truyền thông & ĐMST',
+            faculty: 'Tiếng Ả Rập',
+            research_field: 'Khởi nghiệp',
+            missing_skills: ['Thiết kế Slide', 'Nghiên cứu tài liệu'],
+            current_members: 2,
+            max_members: 4,
+            status: 'RECRUITING',
+            attachments: [{ type: 'PDF', label: 'Plan_TruyenThong_LienVanHoa_ARap.pdf' }]
+        },
+        {
+            id: 'PRJ-07',
+            title: 'Ứng dụng mô hình Gamification trong việc nâng cao năng lực đọc hiểu văn bản học thuật tiếng Đức (trình độ B1-B2)',
+            short_description: 'Thiết kế chuỗi thử thách tương tác giúp giảm rào cản tâm lý khi tiếp cận cấu trúc ngữ pháp phức tạp trong tài liệu khoa học tiếng Đức.',
+            leader: { name: 'Hoàng Gia Linh', cohort: 'K67', faculty: 'Tiếng Đức' },
+            current_team: ['Hoàng Gia Linh (Trưởng nhóm)', 'Vũ Quang Huy', 'Đinh Thu Hà'],
+            orientation: 'NCKH cấp Trường & Ứng dụng thực tế vào giảng dạy',
+            faculty: 'Tiếng Đức',
+            research_field: 'Ngôn ngữ',
+            missing_skills: ['Phân tích dữ liệu', 'Thiết kế Slide'],
+            current_members: 3,
+            max_members: 4,
+            status: 'RECRUITING',
+            attachments: [{ type: 'PDF', label: 'Demo_KichBan_Gamification_Deutsch.pdf' }]
+        }
+    ];
+
+    const MENTORS_DATA = [
+        {
+            id: 'M01',
+            name: 'PGS.TS. Nguyễn Hoàng Long',
+            faculty: 'Khoa NN&VH Anh',
+            main_field: 'Chuyển đổi số & AI trong giảng dạy ngoại ngữ',
+            strengths: 'Định hướng nghiên cứu thực nghiệm EdTech, công bố quốc tế Scopus/ISI và hướng dẫn dự án khởi nghiệp công nghệ giáo dục.',
+            achievements_text: '6 đề tài đạt giải NCKH cấp Bộ & Giải Nhất Euréka',
+            status: 'AVAILABLE'
+        },
+        {
+            id: 'M02',
+            name: 'PGS.TS. Đặng Minh Tuấn',
+            faculty: 'Khoa NN&VH Pháp',
+            main_field: 'Văn hóa & Du lịch bền vững',
+            strengths: 'Chuyên gia về giao thoa văn hóa Pháp – Việt, bảo tồn di sản đô thị và phương pháp nghiên cứu định tính chuyên sâu.',
+            achievements_text: '4 đề tài đạt giải NCKH cấp ĐHQGHN & cấp Trường',
+            status: 'AVAILABLE'
+        },
+        {
+            id: 'M03',
+            name: 'TS. Ngô Thu Trang',
+            faculty: 'Khoa NN&VH Trung Quốc',
+            main_field: 'Ngôn ngữ học đối chiếu & Kinh tế thương mại',
+            strengths: 'Mạnh về xây dựng kho ngữ liệu song ngữ (Corpus Linguistics), thuật ngữ kinh tế xanh ESG và biên phiên dịch chuyên ngành.',
+            achievements_text: '5 đề tài sinh viên đạt giải NCKH cấp Trường & cấp Bộ',
+            status: 'AVAILABLE'
+        },
+        {
+            id: 'M04',
+            name: 'TS. Kim Eun-ji',
+            faculty: 'Khoa NN&VH Hàn Quốc',
+            main_field: 'Truyền thông văn hóa & Công nghiệp sáng tạo',
+            strengths: 'Phân tích hành vi tiêu dùng Gen Z, làn sóng Hallyu và kết nối doanh nghiệp Hàn Quốc tài trợ dự án sinh viên.',
+            achievements_text: '3 đề tài đạt giải NCKH & Ý tưởng ĐMST quốc tế',
+            status: 'FULL'
+        },
+        {
+            id: 'M05',
+            name: 'TS. Lê Thị Thanh Tâm',
+            faculty: 'Khoa Tâm lý Giáo dục Khai phóng',
+            main_field: 'Tâm lý học đường & Giáo dục khai phóng',
+            strengths: 'Thành thạo xử lý số liệu định lượng (SPSS, AMOS, SmartPLS), thiết kế thang đo tâm lý học thuật cho sinh viên.',
+            achievements_text: '4 đề tài đạt giải NCKH cấp Trường & bài báo tạp chí chuyên ngành',
+            status: 'AVAILABLE'
+        },
+        {
+            id: 'M06',
+            name: 'TS. Hoàng Thị Minh Châu',
+            faculty: 'Khoa NN&VH Nhật Bản',
+            main_field: 'Phương pháp giảng dạy ngoại ngữ & Dịch thuật',
+            strengths: 'Nghiên cứu ngữ dụng học tiếng Nhật, dịch thuật nghe nhìn và phát triển học liệu số tương tác.',
+            achievements_text: '4 đề tài đạt giải NCKH cấp Trường',
+            status: 'FULL'
+        }
+    ];
+
+    const INITIAL_FORUM_POSTS = [
+        {
+            id: 'FRM-01',
+            category: 'Câu hỏi thường gặp',
+            is_pinned: true,
+            title: '[FAQ] Quy trình đăng ký đề tài NCKH & ĐMST sinh viên ULIS năm học 2026 và cách tính điểm tích lũy nghiên cứu',
+            author: 'Ban Quản lý Khoa học & Hợp tác Phát triển ULIS',
+            author_badge: 'Quản trị viên · Xác thực',
+            time: 'Ghim cố định',
+            upvotes: 86,
+            content: 'Tổng hợp các mốc thời gian nộp đề cương chi tiết (ĐCTT), quy định về số lượng thành viên nhóm (tối đa 5 sinh viên), cách đăng ký Giảng viên hướng dẫn qua Inno-Connect và bảng quy đổi điểm hoạt động học thuật.',
+            replies: [
+                { id: 'R01', author: 'Nguyễn Minh Anh (MSSV: 25042260)', role: 'Nhóm trưởng · K67', content: 'Cảm ơn thầy cô ạ! Nhóm em đã nộp ĐCTT và đồng bộ danh sách 3 thành viên trên hệ thống thành công.', is_accepted: false, upvotes: 12 },
+                { id: 'R02', author: 'PGS.TS. Nguyễn Hoàng Long', role: 'Giảng viên · Khoa Anh', content: 'Lưu ý các nhóm liên ngành có thể mời thêm 01 đồng hướng dẫn từ khoa chuyên môn thứ hai để được hỗ trợ tốt nhất về phương pháp.', is_accepted: true, upvotes: 34 }
+            ]
+        },
+        {
+            id: 'FRM-02',
+            category: 'Hỏi đáp về NCKH',
+            is_pinned: false,
+            title: 'Xin kinh nghiệm chọn cỡ mẫu và chạy kiểm định độ tin cậy Cronbach’s Alpha cho đề tài khảo sát sinh viên ULIS?',
+            author: 'Lê Thu Hà · K67 Khoa NN&VH Hàn Quốc',
+            author_badge: 'Sinh viên ULIS',
+            time: '2 giờ trước',
+            upvotes: 24,
+            content: 'Nhóm mình đang làm khảo sát về hành vi tiêu dùng xanh của sinh viên. Với bảng hỏi gồm 22 biến quan sát theo thang đo Likert 5 mức độ thì cỡ mẫu tối thiểu nên thu thập bao nhiêu phiếu?',
+            replies: [
+                { id: 'R03', author: 'TS. Lê Thị Thanh Tâm', role: 'Giảng viên · Tâm lý GD', content: 'Với 22 biến quan sát, tỷ lệ tối thiểu 5:1 cần 110 phiếu, tuy nhiên để chạy EFA tốt nhất em nên đặt mục tiêu 150–180 phiếu hợp lệ.', is_accepted: true, upvotes: 19 }
+            ]
+        },
+        {
+            id: 'FRM-03',
+            category: 'Kinh nghiệm tham gia thi ĐMST',
+            is_pinned: false,
+            title: 'Chia sẻ cấu trúc Pitch Deck 10 slide giúp nhóm mình lọt Chung kết SV-Startup & đạt giải ĐMST ULIS',
+            author: 'Hoàng Minh Tú · K65 Khoa NN&VH Anh',
+            author_badge: 'Giải Nhì ĐMST 2025',
+            time: '1 ngày trước',
+            upvotes: 53,
+            content: 'Điểm khác biệt lớn nhất giữa thi NCKH thuần túy và thi ĐMST là tính khả thi thị trường và mô hình tạo doanh thu/tác động xã hội. Hãy cho hội đồng thấy sản phẩm mẫu (MVP) sớm!',
+            replies: []
+        }
+    ];
+
+    function removeVietnameseTones(str) {
+        return str
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'D')
+            .toLowerCase();
+    }
+
+    function formatAuthorAPA(fullName) {
+        const parts = fullName.trim().split(/\s+/);
+        if (parts.length === 1) return parts[0];
+        const lastName = parts[0];
+        const initials = parts.slice(1).map(p => `${p[0].toUpperCase()}.`).join(' ');
+        return `${lastName}, ${initials}`;
+    }
+
+    function formatAuthorIEEE(fullName) {
+        const clean = fullName
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'D');
+        const parts = clean.trim().split(/\s+/);
+        if (parts.length === 1) return parts[0];
+        const lastName = parts[0];
+        const initials = parts.slice(1).map(p => `${p[0].toUpperCase()}.`).join(' ');
+        return `${initials} ${lastName}`;
+    }
+
+    function generateCitation(project, style = 'APA') {
+        const awardText = AWARD_LABELS[project.award_rank]?.label || 'Giải Khuyến khích';
+        const typeLabel = project.category_type === 'NCKH'
+            ? `Báo cáo NCKH đạt ${awardText}`
+            : `Đề tài ĐMST đạt ${awardText}`;
+
+        const deptObj = ULIS_DEPARTMENTS.find(d => d.id === project.department_id);
+        const unitText = project.category_type === 'NCKH' && deptObj
+            ? `${deptObj.name}, Trường Đại học Ngoại ngữ, Đại học Quốc gia Hà Nội`
+            : `Trường Đại học Ngoại ngữ, Đại học Quốc gia Hà Nội`;
+
+        const url = `https://innohub.ulis.vnu.edu.vn/repository/${project.slug}`;
+
+        if (style === 'APA') {
+            const formattedAuthors = project.authors.map(formatAuthorAPA);
+            let authorStr = formattedAuthors.length === 1
+                ? formattedAuthors[0]
+                : formattedAuthors.length === 2
+                    ? `${formattedAuthors[0]}, & ${formattedAuthors[1]}`
+                    : `${formattedAuthors.slice(0, -1).join(', ')}, & ${formattedAuthors[formattedAuthors.length - 1]}`;
+            return {
+                beforeTitle: `${authorStr} (${project.batch_year}). `,
+                italicTitle: project.title,
+                afterTitle: ` [${typeLabel}]. ${unitText}. ${url}`,
+                plainText: `${authorStr} (${project.batch_year}). ${project.title} [${typeLabel}]. ${unitText}. ${url}`
+            };
+        } else {
+            const formattedAuthors = project.authors.map(formatAuthorIEEE);
+            let authorStr = formattedAuthors.length === 1
+                ? formattedAuthors[0]
+                : formattedAuthors.length === 2
+                    ? `${formattedAuthors[0]} and ${formattedAuthors[1]}`
+                    : `${formattedAuthors.slice(0, -1).join(', ')}, and ${formattedAuthors[formattedAuthors.length - 1]}`;
+            const plain = `[1] ${authorStr}, “${project.title},” ${typeLabel}, ${unitText}, Hà Nội, Việt Nam, ${project.batch_year}. [Online]. Available: ${url}`;
+            return {
+                beforeTitle: plain,
+                italicTitle: '',
+                afterTitle: '',
+                plainText: plain
+            };
+        }
+    }
+
+    function RadarChartSVG({ teamScores, benchmarkScores, top10Scores, teamName }) {
+        const size = 280;
+        const center = size / 2;
+        const radius = 92;
+        const axes = [
+            { key: 'innovation', label: 'Sáng tạo (30%)', angle: -Math.PI / 2 },
+            { key: 'feasibility', label: 'Khả thi (30%)', angle: 0 },
+            { key: 'impact', label: 'Tác động (20%)', angle: Math.PI / 2 },
+            { key: 'presentation', label: 'Thuyết trình (20%)', angle: Math.PI },
+        ];
+
+        const getPoints = (scoresObj) => axes.map(axis => {
+            const val = (scoresObj[axis.key] || 0) / 10;
+            const r = val * radius;
+            const x = center + r * Math.cos(axis.angle);
+            const y = center + r * Math.sin(axis.angle);
+            return `${x},${y}`;
+        }).join(' ');
+
+        return (
+            <div className="flex flex-col items-center">
+                <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[290px] h-auto overflow-visible">
+                    {[0.25, 0.5, 0.75, 1].map((level, idx) => {
+                        const pts = axes.map(a => {
+                            const r = level * radius;
+                            return `${center + r * Math.cos(a.angle)},${center + r * Math.sin(a.angle)}`;
+                        }).join(' ');
+                        return (
+                            <polygon
+                                key={idx}
+                                points={pts}
+                                fill="none"
+                                stroke="#E2E8F0"
+                                strokeWidth="1"
+                                strokeDasharray={level < 1 ? '3 3' : '0'}
+                            />
+                        );
+                    })}
+
+                    {axes.map((axis, idx) => {
+                        const x2 = center + radius * Math.cos(axis.angle);
+                        const y2 = center + radius * Math.sin(axis.angle);
+                        const labelX = center + (radius + 26) * Math.cos(axis.angle);
+                        const labelY = center + (radius + 18) * Math.sin(axis.angle);
+                        return (
+                            <g key={idx}>
+                                <line x1={center} y1={center} x2={x2} y2={y2} stroke="#CBD5E1" strokeWidth="1" />
+                                <text
+                                    x={labelX}
+                                    y={labelY}
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                    className="fill-slate-700 text-[10.5px] font-semibold"
+                                >
+                                    {axis.label}
+                                </text>
+                            </g>
+                        );
+                    })}
+
+                    <polygon points={getPoints(top10Scores)} fill="rgba(217, 119, 6, 0.08)" stroke="#D97706" strokeWidth="1.5" strokeDasharray="4 3" />
+                    <polygon points={getPoints(benchmarkScores)} fill="rgba(100, 116, 139, 0.12)" stroke="#64748B" strokeWidth="1.5" />
+                    <polygon points={getPoints(teamScores)} fill="rgba(2, 132, 199, 0.24)" stroke="#0F2C59" strokeWidth="2.5" />
+
+                    {axes.map((axis, idx) => {
+                        const val = (teamScores[axis.key] || 0) / 10;
+                        const x = center + val * radius * Math.cos(axis.angle);
+                        const y = center + val * radius * Math.sin(axis.angle);
+                        return <circle key={idx} cx={x} cy={y} r="4" fill="#0F2C59" stroke="#FFFFFF" strokeWidth="1.5" />;
+                    })}
+                </svg>
+
+                <div className="flex flex-wrap justify-center gap-4 mt-2 text-xs text-slate-600">
+                    <span className="flex items-center gap-1.5 font-medium text-[#0F2C59]">
+                        <span className="w-3 h-3 rounded-sm bg-[#0284C7]/40 border-2 border-[#0F2C59]" />
+                        Đội {teamName}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-sm bg-slate-300 border border-slate-500" />
+                        Trung bình Hội đồng
+                    </span>
+                    <span className="flex items-center gap-1.5 text-amber-700">
+                        <span className="w-3 h-3 rounded-sm bg-amber-100 border border-dashed border-amber-600" />
+                        Top 10% Xuất sắc
+                    </span>
+                </div>
+            </div>
+        );
+    }
+
+    function TrendLineSVG({ trendData }) {
+        const width = 340;
+        const height = 175;
+        const padX = 42;
+        const padY = 26;
+        const chartW = width - padX * 2;
+        const chartH = height - padY * 2;
+
+        const points = trendData.map((item, idx) => {
+            const x = padX + (idx / (trendData.length - 1)) * chartW;
+            const normY = (item.score - 6.5) / (10 - 6.5);
+            const y = padY + chartH - normY * chartH;
+            return { ...item, x, y };
+        });
+
+        const polylineStr = points.map(p => `${p.x},${p.y}`).join(' ');
+
+        return (
+            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible">
+                {[7, 8, 9, 10].map((val, i) => {
+                    const y = padY + chartH - ((val - 6.5) / 3.5) * chartH;
+                    return (
+                        <g key={i}>
+                            <line x1={padX} y1={y} x2={width - padX} y2={y} stroke="#E2E8F0" strokeDasharray="3 3" />
+                            <text x={padX - 8} y={y + 3} textAnchor="end" className="fill-slate-400 text-[10px] font-mono">
+                                {val.toFixed(1)}
+                            </text>
+                        </g>
+                    );
+                })}
+
+                <polyline fill="none" stroke="#0284C7" strokeWidth="2.5" points={polylineStr} />
+
+                {points.map((p, idx) => (
+                    <g key={idx}>
+                        <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={idx === 3 ? '4.5' : '5'}
+                            fill={idx === 3 ? '#FFFFFF' : '#0F2C59'}
+                            stroke={idx === 3 ? '#D97706' : '#FFFFFF'}
+                            strokeWidth="2"
+                        />
+                        <text x={p.x} y={p.y - 10} textAnchor="middle" className="fill-[#0F2C59] text-[11px] font-bold font-mono">
+                            {p.score.toFixed(2)}
+                        </text>
+                        <text x={p.x} y={height - 4} textAnchor="middle" className="fill-slate-600 text-[9.5px] font-medium">
+                            {p.stage.replace(' (Hiện tại)', '')}
+                        </text>
+                    </g>
+                ))}
+            </svg>
+        );
+    }
+
+    function InnoHubApp() {
+        const [currentUser, setCurrentUser] = useState(LOGIN_ACCOUNTS[0]);
+        const [activeModule, setActiveModule] = useState('OVERVIEW');
+        const [innoPoints, setInnoPoints] = useState(145);
+        const [toasts, setToasts] = useState([]);
+
+        useEffect(() => {
+            const onLogin = (e) => {
+                if (e.detail) {
+                    setCurrentUser(e.detail);
+                    setActiveModule('OVERVIEW');
+                }
+            };
+            window.addEventListener('ulis:login', onLogin);
+            return () => window.removeEventListener('ulis:login', onLogin);
+        }, []);
+
+        const triggerToast = (message, type = 'success', pointsAdded = 0) => {
+            const id = Date.now() + Math.random();
+            if (pointsAdded > 0) setInnoPoints(prev => prev + pointsAdded);
+            setToasts(prev => [...prev, { id, message, type, pointsAdded }]);
+            setTimeout(() => {
+                setToasts(prev => prev.filter(t => t.id !== id));
+            }, 4000);
+        };
+
+        // Mod 1 states
+        const [anonJudges, setAnonJudges] = useState(false);
+        const [releaseMode, setReleaseMode] = useState('LIVE');
+        const [feedbackAck, setFeedbackAck] = useState(false);
+        const [checkedTasks, setCheckedTasks] = useState({ 'J01-0': true });
+        const [qaQuestions, setQaQuestions] = useState({
+            J01: [{ q: 'Thưa Thầy, nhóm em có thể dùng bộ dữ liệu thu âm chuẩn VIVOS kết hợp giọng thực tế sinh viên quốc tế được không ạ?', a: 'Được em nhé, nhưng cần tách riêng tập kiểm thử sinh viên quốc tế để phản ánh đúng độ lệch thanh điệu.' }],
+            J02: [],
+            J03: []
+        });
+        const [qaInputs, setQaInputs] = useState({ J01: '', J02: '', J03: '' });
+        const [portfolioModalOpen, setPortfolioModalOpen] = useState(false);
+
+        // Mod 2 states
+        const [panels, setPanels] = useState(INITIAL_PANELS);
+        const [isOptimizing, setIsOptimizing] = useState(false);
+        const [coiWarning, setCoiWarning] = useState('');
+        const [subModalPanel, setSubModalPanel] = useState(null);
+        const [syncedToMod1, setSyncedToMod1] = useState(true);
+
+        // Mod 3 states
+        const [repoSearch, setRepoSearch] = useState('');
+        const [placeholderIdx, setPlaceholderIdx] = useState(0);
+        const [repoAwards, setRepoAwards] = useState([]);
+        const [repoBatches, setRepoBatches] = useState([]);
+        const [repoCategory, setRepoCategory] = useState('ALL');
+        const [repoDept, setRepoDept] = useState('ALL');
+        const [repoSort, setRepoSort] = useState('newest');
+        const [selectedRepoProject, setSelectedRepoProject] = useState(null);
+        const [citationModalProject, setCitationModalProject] = useState(null);
+        const [citationStyle, setCitationStyle] = useState('APA');
+        const [citationGuideModal, setCitationGuideModal] = useState(false);
+
+        const rotatingPlaceholders = ['“chuyển dịch văn hóa”', '“ứng dụng AI trong dạy học”', '“thế hệ Gen Z”', '“dịch thuật”'];
+        useEffect(() => {
+            const timer = setInterval(() => {
+                setPlaceholderIdx(prev => (prev + 1) % rotatingPlaceholders.length);
+            }, 4000);
+            return () => clearInterval(timer);
+        }, []);
+
+        // Mod 4 states
+        const [mod4Tab, setMod4Tab] = useState('TEAMMATES');
+        const [teamProjects, setTeamProjects] = useState(INITIAL_TEAM_PROJECTS);
+        const [filterSkill, setFilterSkill] = useState('ALL');
+        const [filterFaculty, setFilterFaculty] = useState('ALL');
+        const [filterField, setFilterField] = useState('ALL');
+        const [filterStatus, setFilterStatus] = useState('ALL');
+        const [selectedTeamProject, setSelectedTeamProject] = useState(null);
+        const [applySkill, setApplySkill] = useState('');
+        const [applyPitch, setApplyPitch] = useState('');
+        const [createTeamModalOpen, setCreateTeamModalOpen] = useState(false);
+        const [newProjectForm, setNewProjectForm] = useState({
+            title: '', short_description: '', orientation: 'NCKH cấp Trường', faculty: 'Tiếng Anh', research_field: 'Ngôn ngữ', missing_skills: ['Phân tích dữ liệu']
+        });
+
+        const [mentorFacultyFilter, setMentorFacultyFilter] = useState('ALL');
+        const [mentorFieldFilter, setMentorFieldFilter] = useState('ALL');
+        const [mentorStatusFilter, setMentorStatusFilter] = useState('ALL');
+        const [selectedMentor, setSelectedMentor] = useState(null);
+        const [mentorRequestNote, setMentorRequestNote] = useState('');
+
+        const [forumPosts, setForumPosts] = useState(INITIAL_FORUM_POSTS);
+        const [forumCategoryFilter, setForumCategoryFilter] = useState('ALL');
+        const [selectedForumPost, setSelectedForumPost] = useState(null);
+        const [newReplyText, setNewReplyText] = useState('');
+        const [createForumModalOpen, setCreateForumModalOpen] = useState(false);
+        const [newForumForm, setNewForumForm] = useState({ category: 'Hỏi đáp về NCKH', title: '', content: '' });
+
+        const mod1Metrics = useMemo(() => {
+            const avgByCriterion = { innovation: 0, feasibility: 0, impact: 0, presentation: 0 };
+            const count = MODULE1_DATA.judges.length;
+            MODULE1_DATA.judges.forEach(j => {
+                avgByCriterion.innovation += j.scores.innovation / count;
+                avgByCriterion.feasibility += j.scores.feasibility / count;
+                avgByCriterion.impact += j.scores.impact / count;
+                avgByCriterion.presentation += j.scores.presentation / count;
+            });
+            const weightedTotal =
+                avgByCriterion.innovation * 0.30 +
+                avgByCriterion.feasibility * 0.30 +
+                avgByCriterion.impact * 0.20 +
+                avgByCriterion.presentation * 0.20;
+
+            const varianceAlerts = [];
+            ['innovation', 'feasibility', 'impact', 'presentation'].forEach(key => {
+                const vals = MODULE1_DATA.judges.map(j => j.scores[key]);
+                const diff = Math.max(...vals) - Math.min(...vals);
+                if (diff > 2.5) {
+                    const labelMap = { innovation: 'Sáng tạo', feasibility: 'Khả thi', impact: 'Tác động', presentation: 'Thuyết trình' };
+                    varianceAlerts.push({ criterion: labelMap[key], diff: diff.toFixed(1) });
+                }
+            });
+            return { avgByCriterion, weightedTotal, varianceAlerts };
+        }, []);
+
+        const handleSendQA = (judgeId) => {
+            const text = (qaInputs[judgeId] || '').trim();
+            if (!text) return;
+            if ((qaQuestions[judgeId] || []).length >= 2) {
+                triggerToast('Mỗi đội chỉ được gửi tối đa 02 câu hỏi cho mỗi Giám khảo!', 'error');
+                return;
+            }
+            setQaQuestions(prev => ({
+                ...prev,
+                [judgeId]: [...(prev[judgeId] || []), { q: text, a: 'Đã gửi thông báo tới VNU Mail của Giám khảo. Đang chờ phản hồi...' }]
+            }));
+            setQaInputs(prev => ({ ...prev, [judgeId]: '' }));
+            triggerToast('Đã gửi câu hỏi làm rõ tới Giám khảo qua cổng VNU Mail!', 'success');
+        };
+
+        const handleRunMILP = () => {
+            setIsOptimizing(true);
+            setCoiWarning('');
+            setTimeout(() => {
+                setIsOptimizing(false);
+                setSyncedToMod1(true);
+                triggerToast('Thuật toán MILP + Semantic Matching hoàn tất: 0 xung đột COI, khớp chuyên môn 94.6%!', 'success');
+            }, 800);
+        };
+
+        const handleAssignSubstitute = (panelId, lecturer) => {
+            const targetPanel = panels.find(p => p.id === panelId);
+            const conflictTeam = targetPanel.teams.find(t => t.advisor_id === lecturer.id);
+            if (conflictTeam) {
+                setCoiWarning(`VI PHẠM RÀNG BUỘC CỨNG (COI): ${lecturer.name} là Giảng viên hướng dẫn của đội "${conflictTeam.name}" đang thi tại ${targetPanel.name}. Hệ thống tự động chặn phân công này!`);
+                triggerToast('Chặn phân công do xung đột lợi ích (COI)!', 'error');
+                return;
+            }
+            setCoiWarning('');
+            setPanels(prev => prev.map(p => p.id === panelId ? {
+                ...p,
+                reviewer: { id: lecturer.id, name: lecturer.name, unit: lecturer.unit }
+            } : p));
+            setSubModalPanel(null);
+            triggerToast(`Đã điều phối ${lecturer.name} thay thế vào ${targetPanel.name} (0 xung đột)!`, 'success');
+        };
+
+        const filteredRepoProjects = useMemo(() => {
+            const terms = repoSearch.split(',').map(t => removeVietnameseTones(t.trim())).filter(Boolean);
+            const awardOrder = { NHAT: 1, NHI: 2, BA: 3, KHUYEN_KHICH: 4 };
+
+            return REPOSITORY_PROJECTS.filter(p => {
+                if (repoAwards.length > 0 && !repoAwards.includes(p.award_rank)) return false;
+                const batchKey = `${p.batch_year}-${p.batch_number}`;
+                if (repoBatches.length > 0 && !repoBatches.includes(batchKey)) return false;
+                if (repoCategory !== 'ALL' && p.category_type !== repoCategory) return false;
+                if (repoCategory === 'NCKH' && repoDept !== 'ALL' && String(p.department_id) !== String(repoDept)) return false;
+                if (terms.length > 0) {
+                    const searchable = removeVietnameseTones(`${p.title} ${p.abstract} ${p.authors.join(' ')} ${p.advisor} ${p.keywords.join(' ')}`);
+                    if (!terms.every(term => searchable.includes(term))) return false;
+                }
+                return true;
+            }).sort((a, b) => {
+                if (repoSort === 'highest_award') return awardOrder[a.award_rank] - awardOrder[b.award_rank];
+                if (repoSort === 'title_asc') return a.title.localeCompare(b.title, 'vi');
+                return b.batch_number - a.batch_number;
+            });
+        }, [repoSearch, repoAwards, repoBatches, repoCategory, repoDept, repoSort]);
+
+        const handleCopyCitation = (project, style) => {
+            const cit = generateCitation(project, style);
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(cit.plainText)
+                    .then(() => triggerToast(`Đã sao chép trích dẫn ${style}.`, 'success'))
+                    .catch(() => triggerToast('Hãy bôi đen đoạn trích dẫn và nhấn Ctrl+C.', 'error'));
+            }
+        };
+
+        const filteredTeamProjects = useMemo(() => teamProjects.filter(p => {
+            if (filterSkill !== 'ALL' && !p.missing_skills.includes(filterSkill)) return false;
+            if (filterFaculty !== 'ALL' && p.faculty !== filterFaculty) return false;
+            if (filterField !== 'ALL' && p.research_field !== filterField) return false;
+            if (filterStatus !== 'ALL' && p.status !== filterStatus) return false;
+            return true;
+        }), [teamProjects, filterSkill, filterFaculty, filterField, filterStatus]);
+
+        const filteredMentors = useMemo(() => MENTORS_DATA.filter(m => {
+            if (mentorFacultyFilter !== 'ALL' && m.faculty !== mentorFacultyFilter) return false;
+            if (mentorFieldFilter !== 'ALL' && !m.main_field.toLowerCase().includes(mentorFieldFilter.toLowerCase())) return false;
+            if (mentorStatusFilter !== 'ALL' && m.status !== mentorStatusFilter) return false;
+            return true;
+        }), [mentorFacultyFilter, mentorFieldFilter, mentorStatusFilter]);
+
+        const filteredForumPosts = useMemo(() => forumPosts
+            .filter(f => forumCategoryFilter === 'ALL' || f.category === forumCategoryFilter)
+            .sort((a, b) => (b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0)), [forumPosts, forumCategoryFilter]);
+
+        const handleCreateTeamPost = (e) => {
+            e.preventDefault();
+            if (!newProjectForm.title.trim()) return;
+            const created = {
+                id: `PRJ-0${teamProjects.length + 1}`,
+                title: newProjectForm.title,
+                short_description: newProjectForm.short_description || 'Đề tài nghiên cứu liên ngành mới khởi tạo từ sinh viên ULIS.',
+                leader: { name: `${currentUser.full_name} (MSSV: ${currentUser.student_code})`, cohort: currentUser.cohort, faculty: newProjectForm.faculty },
+                current_team: [currentUser.full_name, 'Lê An Đức Minh', 'Trần Đức Anh'],
+                orientation: newProjectForm.orientation,
+                faculty: newProjectForm.faculty,
+                research_field: newProjectForm.research_field,
+                missing_skills: newProjectForm.missing_skills,
+                current_members: 3,
+                max_members: 4,
+                status: 'RECRUITING',
+                attachments: [{ type: 'PDF', label: 'DeCuong_SoBo_2026.pdf' }]
+            };
+            setTeamProjects([created, ...teamProjects]);
+            setCreateTeamModalOpen(false);
+            setNewProjectForm({ title: '', short_description: '', orientation: 'NCKH cấp Trường', faculty: 'Tiếng Anh', research_field: 'Ngôn ngữ', missing_skills: ['Phân tích dữ liệu'] });
+            triggerToast('Đã đăng tin tìm đồng đội thành công!', 'success', 10);
+        };
+
+        const handleApplyProject = (e) => {
+            e.preventDefault();
+            if (!selectedTeamProject) return;
+            setTeamProjects(prev => prev.map(p => {
+                if (p.id !== selectedTeamProject.id) return p;
+                const nextCount = Math.min(p.max_members, p.current_members + 1);
+                return {
+                    ...p,
+                    current_members: nextCount,
+                    status: nextCount >= p.max_members ? 'FULL' : 'RECRUITING',
+                    current_team: [...p.current_team, `${currentUser.full_name} (${applySkill || 'Thành viên mới'})`]
+                };
+            }));
+            setSelectedTeamProject(null);
+            setApplyPitch('');
+            triggerToast(`Đã gửi hồ sơ ứng tuyển vào dự án "${selectedTeamProject.title.slice(0, 38)}..."!`, 'success', 15);
+        };
+
+        const handleCreateForumTopic = (e) => {
+            e.preventDefault();
+            if (!newForumForm.title.trim()) return;
+            const newPost = {
+                id: `FRM-0${forumPosts.length + 1}`,
+                category: newForumForm.category,
+                is_pinned: false,
+                title: newForumForm.title,
+                author: `${currentUser.full_name} (MSSV: ${currentUser.student_code})`,
+                author_badge: `${currentUser.cohort} ULIS`,
+                time: 'Vừa xong',
+                upvotes: 1,
+                content: newForumForm.content,
+                replies: []
+            };
+            setForumPosts([newPost, ...forumPosts]);
+            setCreateForumModalOpen(false);
+            setNewForumForm({ category: 'Hỏi đáp về NCKH', title: '', content: '' });
+            triggerToast('Đã đăng chủ đề thảo luận học thuật mới!', 'success', 5);
+        };
+
+        const handleAddForumReply = (postId) => {
+            if (!newReplyText.trim()) return;
+            const updated = forumPosts.map(p => p.id === postId ? {
+                ...p,
+                replies: [...p.replies, {
+                    id: `R-${Date.now()}`,
+                    author: `${currentUser.full_name} (MSSV: ${currentUser.student_code})`,
+                    role: 'Sinh viên · ULIS',
+                    content: newReplyText,
+                    is_accepted: false,
+                    upvotes: 1
+                }]
+            } : p);
+            setForumPosts(updated);
+            setSelectedForumPost(updated.find(p => p.id === postId));
+            setNewReplyText('');
+            triggerToast('Đã gửi bình luận thảo luận học thuật!', 'success');
+        };
+
+        const handleMarkAcceptedReply = (postId, replyId) => {
+            const updated = forumPosts.map(p => p.id === postId ? {
+                ...p,
+                replies: p.replies.map(r => r.id === replyId ? { ...r, is_accepted: !r.is_accepted } : r)
+            } : p);
+            setForumPosts(updated);
+            setSelectedForumPost(updated.find(p => p.id === postId));
+            triggerToast('Đã đánh dấu Câu trả lời hữu ích nhất!', 'success', 20);
+        };
+
+        return (
+            <div className="min-h-screen bg-slate-50 text-slate-900">
+                {/* Toast */}
+                <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-md w-full pointer-events-none px-4 sm:px-0">
+                    {toasts.map(t => (
+                        <div key={t.id} className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-xl border ${t.type === 'error' ? 'bg-red-950 text-white border-red-700' : 'bg-[#0F2C59] text-white border-sky-500/40'}`}>
+                            <span className="text-base mt-0.5">{t.type === 'error' ? '⚠️' : '✅'}</span>
+                            <div className="flex-1 text-sm leading-relaxed">
+                                <p className="font-medium">{t.message}</p>
+                                {t.pointsAdded > 0 && (
+                                    <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 font-mono">
+                                        +{t.pointsAdded} Inno-Points
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Header */}
+                <header className="sticky top-0 z-40 bg-[#0F2C59] text-white shadow-lg border-b border-white/10">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                        <div className="flex flex-wrap items-center justify-between py-3 gap-3 border-b border-white/10">
+                            <button onClick={() => setActiveModule('OVERVIEW')} className="flex items-center gap-3 text-left">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0284C7] to-amber-500 flex items-center justify-center font-extrabold text-white shadow-md">
+                                    U
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                                            ULIS <span className="text-sky-300">InnoHub</span>
+                                        </span>
+                                        <span className="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/10 text-amber-300 border border-amber-300/30">
+                                            VNU · ULIS
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-slate-300">
+                                        Hệ sinh thái Số Đổi mới Sáng tạo — Trường Đại học Ngoại ngữ, ĐHQGHN
+                                    </p>
+                                </div>
+                            </button>
+
+                            <div className="flex items-center gap-2.5">
+                                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200">
+                                    <span className="text-xs font-medium hidden md:inline">Inno-Points:</span>
+                                    <span className="text-sm font-bold font-mono text-amber-300">{innoPoints}</span>
+                                </div>
+
+                                <div className="flex items-center gap-2.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+                                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center font-bold text-xs text-white">
+                                        {currentUser.initials}
+                                    </div>
+                                    <div className="leading-tight">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="text-xs sm:text-sm font-bold text-white">{currentUser.full_name}</span>
+                                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                                VNU ID
+                                            </span>
+                                        </div>
+                                        <p className="text-[11px] text-slate-300 font-mono">
+                                            MSSV: {currentUser.student_code} · <span className="text-sky-300 font-sans">{currentUser.role_label}</span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={logoutToLoginScreen}
+                                    className="px-3 py-2 rounded-xl bg-white/10 hover:bg-red-500/30 text-xs font-semibold text-slate-200 hover:text-white border border-white/15 transition-colors"
+                                >
+                                    Đổi tài khoản
+                                </button>
+                            </div>
+                        </div>
+
+                        <nav className="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar">
+                            {[
+                                { id: 'OVERVIEW', label: 'Tổng quan Hệ sinh thái' },
+                                { id: 'MOD1', label: 'Mô-đun 1: Dashboard Feedback' },
+                                { id: 'MOD2', label: 'Mô-đun 2: Hội đồng & Xếp lịch' },
+                                { id: 'MOD3', label: 'Mô-đun 3: Thư viện số NCKH–ĐMST' },
+                                { id: 'MOD4', label: 'Mô-đun 4: Cộng đồng & Đồng đội' },
+                            ].map(nav => {
+                                const isActive = activeModule === nav.id;
+                                return (
+                                    <button
+                                        key={nav.id}
+                                        onClick={() => setActiveModule(nav.id)}
+                                        className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+                                            isActive ? 'bg-white text-[#0F2C59] shadow-sm' : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                                        }`}
+                                    >
+                                        {nav.label}
+                                    </button>
+                                );
+                            })}
+                        </nav>
+                    </div>
+                </header>
+
+                <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+                    {activeModule === 'OVERVIEW' && (
+                        <div className="space-y-8">
+                            <div className="rounded-2xl bg-gradient-to-br from-[#0F2C59] via-[#1E3A8A] to-[#0284C7] text-white p-6 sm:p-8 shadow-xl grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                                <div className="lg:col-span-2 space-y-4">
+                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-200 text-xs font-semibold border border-white/20">
+                                        ✨ Hệ sinh thái Số Đổi mới Sáng tạo ULIS (ULIS InnoHub)
+                                    </div>
+                                    <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
+                                        Xin chào, <span className="text-amber-300">{currentUser.full_name}</span>!
+                                    </h1>
+                                    <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+                                        Không gian số hợp nhất toàn bộ hành trình Nghiên cứu Khoa học &amp; Đổi mới Sáng tạo tại Trường Đại học Ngoại ngữ – ĐHQGHN.
+                                    </p>
+                                    <div className="flex flex-wrap gap-3 pt-2">
+                                        <button onClick={() => setActiveModule('MOD1')} className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+                                            Xem Bảng điểm &amp; Nhận xét Nhóm
+                                        </button>
+                                        <button onClick={() => setActiveModule('MOD4')} className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/25">
+                                            Tuyển thêm Thành viên (Inno-Connect)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white/10 rounded-2xl p-5 border border-white/20 space-y-3">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-mono uppercase text-sky-200">Hồ sơ Nhóm dự thi</span>
+                                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200">
+                                            {currentUser.team_id}
+                                        </span>
+                                    </div>
+                                    <h3 className="font-bold text-sm sm:text-base text-white">“{currentUser.project_title}”</h3>
+                                    <div className="text-xs text-slate-200 space-y-1.5 pt-2 border-t border-white/15">
+                                        <p><span className="text-sky-300 font-semibold">GVHD:</span> {currentUser.advisor}</p>
+                                        <ul className="space-y-1">
+                                            {currentUser.members.map((m, i) => (
+                                                <li key={i} className="flex items-center justify-between text-xs bg-white/5 px-2.5 py-1.5 rounded-lg">
+                                                    <span>{m.name}</span>
+                                                    <span className="font-mono text-amber-300">{m.code}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                {[
+                                    { id: 'MOD1', num: '01', title: 'Dashboard Feedback & Nhận xét Riêng tư', desc: 'Bảng điểm đa chiều có trọng số, biểu đồ Radar/Trend Line, phiếu nhận xét 4 khối chuẩn hóa, Q&A làm rõ và xuất Hồ sơ năng lực PDF + QR.' },
+                                    { id: 'MOD2', num: '02', title: 'Thuật toán Phân chia Hội đồng & Xếp lịch', desc: 'Khớp nối ngữ nghĩa chuyên môn, phân cụm MILP chống xung đột lợi ích (COI) và thay thế giám khảo khẩn cấp.' },
+                                    { id: 'MOD3', num: '03', title: 'Thư viện số NCKH–ĐMST (ULIS Inno-Repository)', desc: 'Kho lưu trữ toàn văn công trình đạt giải cấp Trường theo 11 Khoa/Bộ môn ULIS & ĐMST, tìm kiếm không dấu và sinh trích dẫn APA 7 & IEEE.' },
+                                    { id: 'MOD4', num: '04', title: 'Diễn đàn Học thuật & Tìm kiếm Đồng đội (Inno-Connect)', desc: '3 phân khu: Tìm kiếm đồng đội (7 dự án mẫu), Danh bạ Giảng viên hướng dẫn và Diễn đàn học thuật tích hợp cộng điểm Inno-Points.' }
+                                ].map(mod => (
+                                    <div key={mod.id} onClick={() => setActiveModule(mod.id)} className="cursor-pointer bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-[#0284C7] transition-all">
+                                        <span className="px-3 py-1 rounded-lg text-xs font-mono font-bold text-white bg-[#0F2C59]">MÔ-ĐUN {mod.num}</span>
+                                        <h3 className="text-lg font-bold text-[#0F2C59] mt-3 mb-2">{mod.title}</h3>
+                                        <p className="text-sm text-slate-600 leading-relaxed">{mod.desc}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {activeModule === 'MOD1' && (
+                        <div className="space-y-6">
+                            <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                                <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100">
+                                    <div className="space-y-1.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                SSO VNU ID Đã xác thực · {currentUser.team_id}
+                                            </span>
+                                            <span className="px-2.5 py-1 rounded-md text-xs font-mono bg-sky-50 text-[#0F2C59] border border-sky-200">
+                                                {MODULE1_DATA.version}
+                                            </span>
+                                        </div>
+                                        <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F2C59]">Dashboard Feedback &amp; Nhận xét Riêng tư</h1>
+                                        <p className="text-sm text-slate-600">Đề tài: <strong className="text-slate-900">{currentUser.project_title}</strong></p>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button onClick={() => setReleaseMode(releaseMode === 'LIVE' ? 'SCHEDULED' : 'LIVE')} className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+                                            {releaseMode === 'LIVE' ? 'Chế độ: Live Mode' : 'Chế độ: Hẹn giờ công bố'}
+                                        </button>
+                                        <button onClick={() => setAnonJudges(!anonJudges)} className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+                                            {anonJudges ? 'Hiện danh tính GK' : 'Ẩn danh Giám khảo'}
+                                        </button>
+                                        <button onClick={() => setPortfolioModalOpen(true)} className="px-3.5 py-2 rounded-xl bg-[#0F2C59] text-white text-xs font-bold">
+                                            Xuất Hồ sơ Năng lực (PDF + QR)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div className="flex flex-wrap gap-2 text-xs">
+                                        {currentUser.members.map((m, i) => (
+                                            <span key={i} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-medium">
+                                                {m.name} ({m.code})
+                                            </span>
+                                        ))}
+                                    </div>
+
+                                    {currentUser.role === 'TEAM_LEADER' ? (
+                                        <button
+                                            onClick={() => {
+                                                setFeedbackAck(true);
+                                                triggerToast('Nhóm trưởng đã xác nhận tiếp thu phản hồi của Hội đồng!', 'success');
+                                            }}
+                                            disabled={feedbackAck}
+                                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold ${feedbackAck ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}`}
+                                        >
+                                            {feedbackAck ? '✓ Đã xác nhận tiếp thu phản hồi' : 'Xác nhận Đã tiếp thu phản hồi'}
+                                        </button>
+                                    ) : (
+                                        <span className="text-xs text-slate-500 italic">Chỉ Nhóm trưởng mới có quyền xác nhận đại diện</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {releaseMode === 'SCHEDULED' ? (
+                                <div className="bg-white rounded-2xl border-2 border-dashed border-amber-300 p-10 text-center space-y-3">
+                                    <h3 className="text-lg font-bold text-[#0F2C59]">
+                                        Bài thi đang được thẩm định (Pending Release): {MODULE1_DATA.completed_judges}/{MODULE1_DATA.total_judges} giám khảo đã hoàn tất
+                                    </h3>
+                                    <button onClick={() => setReleaseMode('LIVE')} className="px-4 py-2 rounded-xl bg-[#0284C7] text-white text-xs font-bold">
+                                        Chuyển sang Live Mode
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    {mod1Metrics.varianceAlerts.length > 0 && (
+                                        <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs sm:text-sm text-amber-900">
+                                            <strong>Cảnh báo độ lệch chuẩn: </strong>
+                                            Tiêu chí <strong className="underline">{mod1Metrics.varianceAlerts[0].criterion}</strong> có mức chênh lệch <strong className="font-mono">{mod1Metrics.varianceAlerts[0].diff} điểm</strong> (&gt; 2.5 điểm).
+                                        </div>
+                                    )}
+
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <div>
+                                                    <h2 className="text-base sm:text-lg font-bold text-[#0F2C59]">Bảng điểm Đa chiều</h2>
+                                                    <p className="text-xs text-slate-500">{MODULE1_DATA.round}</p>
+                                                </div>
+                                                <div className="text-right bg-[#0F2C59] text-white px-4 py-2 rounded-xl">
+                                                    <span className="block text-[10px] uppercase text-sky-200">Điểm Tổng hợp</span>
+                                                    <span className="text-2xl font-extrabold font-mono text-amber-300">{mod1Metrics.weightedTotal.toFixed(2)}</span>
+                                                    <span className="text-xs text-slate-300 font-mono">/10</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="overflow-x-auto">
+                                                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                    <thead>
+                                                        <tr className="border-b border-slate-200 text-slate-500 bg-slate-50">
+                                                            <th className="py-2.5 px-3">Tiêu chí &amp; Trọng số</th>
+                                                            {MODULE1_DATA.judges.map(j => <th key={j.id} className="py-2.5 px-3 text-center">{j.id}</th>)}
+                                                            <th className="py-2.5 px-3 text-center text-[#0F2C59]">TB</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-slate-100">
+                                                        {[
+                                                            { key: 'innovation', name: 'Tính Sáng tạo & Mới mẻ', weight: '30%' },
+                                                            { key: 'feasibility', name: 'Tính Khả thi & Kỹ thuật', weight: '30%' },
+                                                            { key: 'impact', name: 'Tác động Giáo dục – Xã hội', weight: '20%' },
+                                                            { key: 'presentation', name: 'Thuyết trình & Phản biện', weight: '20%' },
+                                                        ].map(row => (
+                                                            <tr key={row.key}>
+                                                                <td className="py-3 px-3">
+                                                                    <span className="font-semibold text-slate-800">{row.name}</span>
+                                                                    <span className="ml-2 text-xs font-mono px-1.5 py-0.5 rounded bg-sky-50 text-[#0284C7]">{row.weight}</span>
+                                                                </td>
+                                                                {MODULE1_DATA.judges.map(j => (
+                                                                    <td key={j.id} className="py-3 px-3 text-center font-mono">
+                                                                        <span className={`px-2 py-0.5 rounded font-semibold ${j.scores[row.key] < 7 ? 'bg-amber-100 text-amber-800' : 'text-slate-700'}`}>
+                                                                            {j.scores[row.key].toFixed(1)}
+                                                                        </span>
+                                                                    </td>
+                                                                ))}
+                                                                <td className="py-3 px-3 text-center font-mono font-bold text-[#0F2C59]">
+                                                                    {mod1Metrics.avgByCriterion[row.key].toFixed(2)}
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <div className="lg:col-span-5 space-y-5">
+                                            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                                                <h3 className="text-sm font-bold text-[#0F2C59] mb-2">Đa giác Năng lực vs Benchmark &amp; Top 10%</h3>
+                                                <RadarChartSVG
+                                                    teamScores={mod1Metrics.avgByCriterion}
+                                                    benchmarkScores={MODULE1_DATA.benchmark}
+                                                    top10Scores={MODULE1_DATA.top10}
+                                                    teamName={currentUser.full_name}
+                                                />
+                                            </div>
+                                            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                                                <h3 className="text-sm font-bold text-[#0F2C59] mb-2">Tiến độ Cải thiện Điểm qua các Vòng</h3>
+                                                <TrendLineSVG trendData={MODULE1_DATA.trend} />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <h2 className="text-lg font-bold text-[#0F2C59]">Phiếu Nhận xét Chuyên sâu 4 Khối &amp; Q&amp;A</h2>
+                                        {MODULE1_DATA.judges.map(judge => {
+                                            const qList = qaQuestions[judge.id] || [];
+                                            return (
+                                                <div key={judge.id} className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                                                    <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                                                        <h3 className="font-bold text-slate-900">{anonJudges ? judge.anon_name : judge.real_name}</h3>
+                                                        <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100">
+                                                            {(judge.scores.innovation * 0.3 + judge.scores.feasibility * 0.3 + judge.scores.impact * 0.2 + judge.scores.presentation * 0.2).toFixed(2)}/10
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                                                        <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                                            <span className="font-bold text-emerald-800 block mb-1">Khối 1 · Điểm sáng</span>
+                                                            <p className="text-slate-700">{judge.strengths}</p>
+                                                        </div>
+                                                        <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                                                            <span className="font-bold text-amber-900 block mb-1">Khối 2 · Điểm nghẽn &amp; Rủi ro</span>
+                                                            <p className="text-slate-700">{judge.gaps}</p>
+                                                        </div>
+                                                        <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200">
+                                                            <span className="font-bold text-[#0F2C59] block mb-1.5">Khối 3 · Khuyến nghị hành động</span>
+                                                            <ul className="space-y-1.5">
+                                                                {judge.roadmap.map((task, idx) => {
+                                                                    const k = `${judge.id}-${idx}`;
+                                                                    const done = !!checkedTasks[k];
+                                                                    return (
+                                                                        <li key={idx} onClick={() => setCheckedTasks(prev => ({ ...prev, [k]: !prev[k] }))} className="flex items-start gap-2 cursor-pointer">
+                                                                            <input type="checkbox" checked={done} onChange={() => {}} className="mt-1" />
+                                                                            <span className={done ? 'line-through text-slate-400' : ''}>{task}</span>
+                                                                        </li>
+                                                                    );
+                                                                })}
+                                                            </ul>
+                                                        </div>
+                                                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                                            <div>
+                                                                <span className="font-bold text-slate-800 block">Khối 4 · Tài liệu đính kèm</span>
+                                                                <span className="font-mono text-xs text-[#0284C7]">{judge.attachment.name}</span>
+                                                            </div>
+                                                            <button onClick={() => triggerToast(`Đang tải ${judge.attachment.name}...`, 'success')} className="px-3 py-1.5 rounded-lg bg-sky-100 text-[#0284C7] font-bold text-xs">
+                                                                Tải về
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="pt-3 border-t border-slate-100 space-y-2">
+                                                        <div className="flex justify-between text-xs font-semibold text-slate-600">
+                                                            <span>Kênh Hỏi – Đáp làm rõ</span>
+                                                            <span className="font-mono">{qList.length}/2 câu hỏi</span>
+                                                        </div>
+                                                        {qList.map((item, idx) => (
+                                                            <div key={idx} className="bg-slate-50 rounded-xl p-3 text-xs space-y-1">
+                                                                <p><strong>Hỏi:</strong> {item.q}</p>
+                                                                <p className="text-emerald-800"><strong>Đáp:</strong> {item.a}</p>
+                                                            </div>
+                                                        ))}
+                                                        {qList.length < 2 && (
+                                                            <div className="flex gap-2">
+                                                                <input
+                                                                    type="text"
+                                                                    maxLength={500}
+                                                                    value={qaInputs[judge.id] || ''}
+                                                                    onChange={e => setQaInputs(prev => ({ ...prev, [judge.id]: e.target.value }))}
+                                                                    placeholder="Nhập câu hỏi làm rõ (tối đa 500 ký tự)..."
+                                                                    className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                                                                />
+                                                                <button onClick={() => handleSendQA(judge.id)} className="px-3.5 py-2 rounded-xl bg-[#0F2C59] text-white text-xs font-bold">
+                                                                    Gửi câu hỏi
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+
+                    {activeModule === 'MOD2' && (
+                        <div className="space-y-6">
+                            <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                                <div className="flex flex-wrap items-center justify-between gap-4">
+                                    <div>
+                                        <span className="text-xs font-mono font-bold uppercase text-[#0284C7]">Smart Timetabling &amp; MILP</span>
+                                        <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F2C59]">Thuật toán Tự động Phân chia Hội đồng &amp; Xếp lịch</h1>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        <button onClick={handleRunMILP} disabled={isOptimizing} className="px-4 py-2.5 rounded-xl bg-[#0284C7] text-white text-xs sm:text-sm font-bold">
+                                            {isOptimizing ? 'Đang chạy MILP...' : 'Chạy Phân chia & Khử xung đột'}
+                                        </button>
+                                        <button onClick={() => triggerToast('Đã xuất file lịch .XLSX & .ICS!', 'success')} className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold">
+                                            Xuất .XLSX / .ICS
+                                        </button>
+                                        <button onClick={() => { setSyncedToMod1(true); triggerToast('Đã đồng bộ sang Mô-đun 1!', 'success'); }} className="px-3.5 py-2.5 rounded-xl bg-[#0F2C59] text-white text-xs sm:text-sm font-bold">
+                                            {syncedToMod1 ? '✓ Đã đồng bộ Mô-đun 1' : 'Đồng bộ Mô-đun 1'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div className="p-4 rounded-xl bg-sky-50 border border-sky-200">
+                                        <span className="text-xs text-slate-600">Khớp chuyên môn TB</span>
+                                        <p className="text-2xl font-extrabold font-mono text-[#0F2C59]">94.6%</p>
+                                    </div>
+                                    <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                                        <span className="text-xs text-slate-600">Xung đột COI</span>
+                                        <p className="text-2xl font-extrabold font-mono text-emerald-700">0</p>
+                                    </div>
+                                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                                        <span className="text-xs text-slate-600">Độ lệch tải</span>
+                                        <p className="text-2xl font-extrabold font-mono text-amber-800">±1 đề tài</p>
+                                    </div>
+                                    <div className="p-4 rounded-xl bg-slate-100 border border-slate-200">
+                                        <span className="text-xs text-slate-600">Thời lượng/đội</span>
+                                        <p className="text-2xl font-extrabold font-mono text-slate-800">30 phút</p>
+                                    </div>
+                                </div>
+
+                                {coiWarning && (
+                                    <div className="p-4 rounded-xl bg-red-50 border-2 border-red-500 text-red-900 text-xs sm:text-sm">
+                                        <strong>CẢNH BÁO COI:</strong> {coiWarning}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                {panels.map(panel => (
+                                    <div key={panel.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                                        <div className="bg-[#0F2C59] text-white p-5">
+                                            <div className="flex justify-between text-xs font-mono mb-1">
+                                                <span className="text-sky-200">{panel.id} · Khớp {panel.match_rate}%</span>
+                                                <span className="text-amber-300">{panel.room}</span>
+                                            </div>
+                                            <h3 className="text-base sm:text-lg font-bold">{panel.name}</h3>
+                                            <p className="text-xs text-slate-300 mt-1">{panel.session}</p>
+                                        </div>
+
+                                        <div className="p-5 bg-slate-50 border-b border-slate-100 space-y-2 text-xs">
+                                            <div className="flex justify-between">
+                                                <span className="font-bold text-slate-600">Hội đồng chấm</span>
+                                                <button onClick={() => setSubModalPanel(panel)} className="text-[#0284C7] font-bold hover:underline">
+                                                    Thay thế khẩn cấp (Test COI)
+                                                </button>
+                                            </div>
+                                            <div className="bg-white p-2.5 rounded-lg border border-slate-200"><strong>Chủ tịch:</strong> {panel.chair.name}</div>
+                                            <div className="bg-white p-2.5 rounded-lg border border-slate-200"><strong>Phản biện:</strong> {panel.reviewer.name}</div>
+                                            <div className="bg-white p-2.5 rounded-lg border border-slate-200"><strong>Thư ký:</strong> {panel.secretary.name}</div>
+                                        </div>
+
+                                        <div className="p-5 space-y-2.5">
+                                            {panel.teams.map(team => {
+                                                const mine = team.name.includes(currentUser.student_code);
+                                                return (
+                                                    <div key={team.id} className={`p-3.5 rounded-xl border ${mine ? 'bg-sky-50 border-[#0284C7]' : 'bg-white border-slate-200'}`}>
+                                                        <div className="flex justify-between text-xs mb-1">
+                                                            <span className="font-mono font-bold px-2 py-0.5 rounded bg-[#0F2C59] text-white">{team.time}</span>
+                                                            <span className="text-slate-500">{team.domain}</span>
+                                                        </div>
+                                                        <p className="font-bold text-sm text-slate-900">
+                                                            {team.name} {mine && <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">Nhóm của bạn</span>}
+                                                        </p>
+                                                        <p className="text-xs text-slate-500 mt-1">GVHD (Đã tách COI): {team.advisor_name}</p>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {activeModule === 'MOD3' && (
+                        <div className="space-y-6">
+                            <div className="bg-gradient-to-br from-[#0F2C59] via-[#173B75] to-[#0284C7] text-white rounded-2xl p-6 sm:p-8 shadow-lg space-y-4">
+                                <p className="text-xs font-mono uppercase tracking-widest text-amber-300 font-bold">ULIS Inno-Repository · Thư viện số NCKH–ĐMST</p>
+                                <h1 className="text-2xl sm:text-4xl font-extrabold">Tri thức hôm nay – nền móng cho ý tưởng ngày mai</h1>
+                                <p className="text-sm sm:text-base text-slate-200 max-w-3xl">
+                                    Nơi lưu giữ toàn văn các công trình nghiên cứu khoa học và đổi mới sáng tạo đạt giải cấp Trường theo 11 Khoa/Bộ môn ULIS &amp; ĐMST.
+                                </p>
+                                <div className="flex flex-wrap gap-3">
+                                    <button onClick={() => setCitationGuideModal(true)} className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm">
+                                        Hướng dẫn trích dẫn (APA 7 &amp; IEEE)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                                <input
+                                    type="text"
+                                    value={repoSearch}
+                                    onChange={e => setRepoSearch(e.target.value)}
+                                    placeholder={`Tìm theo tên đề tài, tác giả, từ khóa… VD: ${rotatingPlaceholders[placeholderIdx]}`}
+                                    className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                                />
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <select value={repoAwards[0] || 'ALL'} onChange={e => setRepoAwards(e.target.value === 'ALL' ? [] : [e.target.value])} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                        <option value="ALL">Tất cả giải thưởng</option>
+                                        <option value="NHAT">Giải Nhất</option>
+                                        <option value="NHI">Giải Nhì</option>
+                                        <option value="BA">Giải Ba</option>
+                                        <option value="KHUYEN_KHICH">Giải Khuyến khích</option>
+                                    </select>
+
+                                    <select value={repoBatches[0] || 'ALL'} onChange={e => setRepoBatches(e.target.value === 'ALL' ? [] : [e.target.value])} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                        <option value="ALL">Tất cả đợt xét giải</option>
+                                        <option value="2025-1">Đợt 1 / 2025</option>
+                                        <option value="2025-2">Đợt 2 / 2025</option>
+                                        <option value="2025-3">Đợt 3 / 2025</option>
+                                        <option value="2025-4">Đợt 4 / 2025</option>
+                                    </select>
+
+                                    <select
+                                        value={repoCategory === 'NCKH' && repoDept !== 'ALL' ? `NCKH-${repoDept}` : repoCategory}
+                                        onChange={e => {
+                                            const v = e.target.value;
+                                            if (v === 'ALL') { setRepoCategory('ALL'); setRepoDept('ALL'); }
+                                            else if (v === 'DMST') { setRepoCategory('DMST'); setRepoDept('ALL'); }
+                                            else if (v === 'NCKH') { setRepoCategory('NCKH'); setRepoDept('ALL'); }
+                                            else if (v.startsWith('NCKH-')) { setRepoCategory('NCKH'); setRepoDept(v.replace('NCKH-', '')); }
+                                        }}
+                                        className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white"
+                                    >
+                                        <option value="ALL">Tất cả lĩnh vực</option>
+                                        <option value="DMST">Đổi mới sáng tạo (ĐMST)</option>
+                                        <option value="NCKH">NCKH (Tất cả 11 Khoa)</option>
+                                        {ULIS_DEPARTMENTS.map(d => <option key={d.id} value={`NCKH-${d.id}`}>NCKH · {d.name}</option>)}
+                                    </select>
+
+                                    <select value={repoSort} onChange={e => setRepoSort(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                        <option value="newest">Mới nhất trước</option>
+                                        <option value="highest_award">Giải cao nhất trước</option>
+                                        <option value="title_asc">Tên đề tài A–Z</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                {filteredRepoProjects.map(proj => {
+                                    const awardMeta = AWARD_LABELS[proj.award_rank];
+                                    const deptObj = ULIS_DEPARTMENTS.find(d => d.id === proj.department_id);
+                                    const fieldText = proj.category_type === 'DMST' ? 'Đổi mới sáng tạo (ĐMST)' : `NCKH - ${deptObj?.name || ''}`;
+                                    const hasBCTV = proj.files.bctv?.available;
+
+                                    return (
+                                        <div key={proj.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                                            <div className="space-y-2.5">
+                                                <div className="flex items-center justify-between">
+                                                    <span title={AWARD_TOOLTIPS[proj.award_rank]} className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${awardMeta.badge}`}>
+                                                        {awardMeta.label}
+                                                    </span>
+                                                    <span className="text-xs font-mono text-slate-500">Đợt {proj.batch_number}/{proj.batch_year}</span>
+                                                </div>
+                                                <h3 className="font-bold text-slate-900 text-base leading-snug">{proj.title}</h3>
+                                                <p className="text-xs text-slate-600"><strong>Tác giả:</strong> {proj.authors.join(', ')}</p>
+                                                <p className="text-xs text-slate-600"><strong>GVHD:</strong> {proj.advisor}</p>
+                                                <p className="text-[11px] font-medium text-[#0284C7] bg-sky-50 px-2.5 py-1.5 rounded-lg">
+                                                    Đợt {proj.batch_number}/{proj.batch_year} · {fieldText}
+                                                </p>
+                                            </div>
+
+                                            <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+                                                <button onClick={() => setSelectedRepoProject(proj)} className="flex-1 px-3 py-2 rounded-xl bg-[#0F2C59] text-white text-xs font-bold">
+                                                    Xem chi tiết
+                                                </button>
+                                                <button
+                                                    disabled={!hasBCTV}
+                                                    onClick={() => hasBCTV && triggerToast(`Đã tải xuống ${proj.files.bctv.name}`, 'success')}
+                                                    className={`px-3 py-2 rounded-xl border text-xs font-semibold ${hasBCTV ? 'border-slate-300 text-slate-700' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}
+                                                >
+                                                    PDF
+                                                </button>
+                                                <button
+                                                    onClick={() => { setCitationStyle('APA'); setCitationModalProject(proj); }}
+                                                    className="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold"
+                                                >
+                                                    Trích dẫn
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {activeModule === 'MOD4' && (
+                        <div className="space-y-6">
+                            <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F2C59]">ULIS Inno-Connect · Kết nối Liên ngành</h1>
+                                        <p className="text-xs sm:text-sm text-slate-600">Điểm tích lũy của {currentUser.full_name}: <strong className="font-mono text-amber-700">{innoPoints} Inno-Points</strong></p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-100 p-1.5 rounded-2xl">
+                                    {[
+                                        { id: 'TEAMMATES', label: '1. Tìm kiếm đồng đội' },
+                                        { id: 'MENTORS', label: '2. Giảng viên hướng dẫn' },
+                                        { id: 'FORUM', label: '3. Diễn đàn học thuật' }
+                                    ].map(t => (
+                                        <button
+                                            key={t.id}
+                                            onClick={() => setMod4Tab(t.id)}
+                                            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold ${mod4Tab === t.id ? 'bg-[#0F2C59] text-white' : 'text-slate-700 hover:bg-white/70'}`}
+                                        >
+                                            {t.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {mod4Tab === 'TEAMMATES' && (
+                                <div className="space-y-5">
+                                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <h2 className="text-base sm:text-lg font-bold text-[#0F2C59]">Dự án Tìm Đồng đội ({filteredTeamProjects.length})</h2>
+                                            <button onClick={() => setCreateTeamModalOpen(true)} className="px-4 py-2 rounded-xl bg-[#0284C7] text-white text-xs sm:text-sm font-bold">
+                                                + Đăng tin tìm đồng đội (+10đ)
+                                            </button>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                            <select value={filterSkill} onChange={e => setFilterSkill(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                                <option value="ALL">Tất cả kỹ năng thiếu</option>
+                                                <option value="Thiết kế Slide">Thiết kế Slide</option>
+                                                <option value="Phân tích dữ liệu">Phân tích dữ liệu</option>
+                                                <option value="Nghiên cứu tài liệu">Nghiên cứu tài liệu</option>
+                                            </select>
+
+                                            <select value={filterFaculty} onChange={e => setFilterFaculty(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                                <option value="ALL">Tất cả Ngành – Khoa</option>
+                                                <option value="Tiếng Anh">Tiếng Anh</option>
+                                                <option value="Tiếng Việt">Tiếng Việt</option>
+                                                <option value="Tiếng Pháp">Tiếng Pháp</option>
+                                                <option value="Tiếng Đức">Tiếng Đức</option>
+                                                <option value="Tiếng Hàn">Tiếng Hàn</option>
+                                                <option value="Tiếng Trung">Tiếng Trung</option>
+                                                <option value="Tiếng Ả Rập">Tiếng Ả Rập</option>
+                                                <option value="Tâm lý giáo dục khai phóng">Tâm lý giáo dục khai phóng</option>
+                                            </select>
+
+                                            <select value={filterField} onChange={e => setFilterField(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                                <option value="ALL">Tất cả Lĩnh vực</option>
+                                                <option value="Phát triển bền vững">Phát triển bền vững</option>
+                                                <option value="Ngôn ngữ">Ngôn ngữ</option>
+                                                <option value="Văn hóa">Văn hóa</option>
+                                                <option value="Du lịch">Du lịch</option>
+                                                <option value="Công nghệ">Công nghệ</option>
+                                                <option value="Khởi nghiệp">Khởi nghiệp</option>
+                                            </select>
+
+                                            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                                <option value="ALL">Tất cả Trạng thái</option>
+                                                <option value="RECRUITING">Chưa đủ thành viên</option>
+                                                <option value="FULL">Đã đủ thành viên</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        {filteredTeamProjects.map(prj => {
+                                            const isFull = prj.status === 'FULL';
+                                            return (
+                                                <div key={prj.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                                                    <div className="space-y-2.5">
+                                                        <div className="flex justify-between items-center gap-2">
+                                                            <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${isFull ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700'}`}>
+                                                                {isFull ? `Đã đủ thành viên (${prj.current_members}/${prj.max_members})` : `Chưa đủ thành viên (${prj.current_members}/${prj.max_members})`}
+                                                            </span>
+                                                            <span className="text-xs text-[#0284C7] font-semibold">{prj.faculty} · {prj.research_field}</span>
+                                                        </div>
+                                                        <h3 className="text-base font-bold text-[#0F2C59]">{prj.title}</h3>
+                                                        <p className="text-xs sm:text-sm text-slate-600">{prj.short_description}</p>
+                                                        <p className="text-xs text-slate-700"><strong>Trưởng nhóm:</strong> {prj.leader.name} ({prj.leader.cohort})</p>
+                                                        <p className="text-xs text-amber-800"><strong>Định hướng:</strong> {prj.orientation}</p>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {prj.missing_skills.map((s, i) => (
+                                                                <span key={i} className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">+ {s}</span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+
+                                                    <button
+                                                        onClick={() => { setSelectedTeamProject(prj); setApplySkill(prj.missing_skills[0] || ''); }}
+                                                        className={`w-full py-2 rounded-xl text-xs font-bold ${isFull ? 'bg-slate-200 text-slate-700' : 'bg-[#0F2C59] text-white'}`}
+                                                    >
+                                                        {isFull ? 'Xem chi tiết nhóm' : 'Xem chi tiết & Ứng tuyển'}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
+                            {mod4Tab === 'MENTORS' && (
+                                <div className="space-y-5">
+                                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <select value={mentorFacultyFilter} onChange={e => setMentorFacultyFilter(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                            <option value="ALL">Tất cả Khoa ULIS</option>
+                                            <option value="Khoa NN&VH Anh">Khoa NN&VH Anh</option>
+                                            <option value="Khoa NN&VH Pháp">Khoa NN&VH Pháp</option>
+                                            <option value="Khoa NN&VH Trung Quốc">Khoa NN&VH Trung Quốc</option>
+                                            <option value="Khoa NN&VH Hàn Quốc">Khoa NN&VH Hàn Quốc</option>
+                                            <option value="Khoa NN&VH Nhật Bản">Khoa NN&VH Nhật Bản</option>
+                                            <option value="Khoa Tâm lý Giáo dục Khai phóng">Khoa Tâm lý Giáo dục Khai phóng</option>
+                                        </select>
+
+                                        <select value={mentorFieldFilter} onChange={e => setMentorFieldFilter(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                            <option value="ALL">Tất cả Lĩnh vực</option>
+                                            <option value="AI">Chuyển đổi số &amp; AI</option>
+                                            <option value="Văn hóa">Văn hóa &amp; Du lịch bền vững</option>
+                                            <option value="Ngôn ngữ">Ngôn ngữ học đối chiếu</option>
+                                            <option value="Truyền thông">Truyền thông văn hóa</option>
+                                            <option value="Tâm lý">Tâm lý học đường</option>
+                                        </select>
+
+                                        <select value={mentorStatusFilter} onChange={e => setMentorStatusFilter(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                            <option value="ALL">Tất cả Trạng thái</option>
+                                            <option value="AVAILABLE">Đang nhận hướng dẫn</option>
+                                            <option value="FULL">Tạm đủ chỉ tiêu</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                        {filteredMentors.map(m => (
+                                            <div key={m.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                                                <div className="space-y-2.5">
+                                                    <div className="flex justify-between items-center">
+                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-[#0F2C59]">{m.faculty}</span>
+                                                        <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${m.status === 'AVAILABLE' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+                                                            {m.status === 'AVAILABLE' ? 'Đang nhận hướng dẫn' : 'Tạm đủ chỉ tiêu'}
+                                                        </span>
+                                                    </div>
+                                                    <h3 className="font-bold text-base text-slate-900">{m.name}</h3>
+                                                    <p className="text-xs font-semibold text-[#0284C7]">{m.main_field}</p>
+                                                    <p className="text-xs bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-amber-900 font-semibold">{m.achievements_text}</p>
+                                                    <p className="text-xs text-slate-600">{m.strengths}</p>
+                                                </div>
+                                                <button disabled={m.status !== 'AVAILABLE'} onClick={() => setSelectedMentor(m)} className={`w-full py-2 rounded-xl text-xs font-bold ${m.status === 'AVAILABLE' ? 'bg-[#0F2C59] text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}>
+                                                    Gửi đề xuất hướng dẫn
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {mod4Tab === 'FORUM' && (
+                                <div className="space-y-5">
+                                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <h2 className="text-base sm:text-lg font-bold text-[#0F2C59]">Diễn đàn Học thuật ULIS</h2>
+                                            <button onClick={() => setCreateForumModalOpen(true)} className="px-4 py-2 rounded-xl bg-[#0284C7] text-white text-xs sm:text-sm font-bold">
+                                                + Tạo chủ đề mới (+5đ)
+                                            </button>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {['ALL', 'Hỏi đáp về NCKH', 'Kinh nghiệm tham gia thi ĐMST', 'Liên ngành Ngôn ngữ - Công nghệ - Kinh tế', 'Câu hỏi thường gặp', 'Câu hỏi khác'].map(cat => (
+                                                <button key={cat} onClick={() => setForumCategoryFilter(cat)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${forumCategoryFilter === cat ? 'bg-[#0F2C59] text-white' : 'bg-slate-100 text-slate-700'}`}>
+                                                    {cat === 'ALL' ? 'Tất cả chủ đề' : cat}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-3.5">
+                                        {filteredForumPosts.map(post => (
+                                            <div key={post.id} onClick={() => setSelectedForumPost(post)} className="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-[#0284C7] p-5 shadow-sm space-y-2">
+                                                <div className="flex justify-between text-xs">
+                                                    <span className="font-bold text-[#0284C7]">{post.is_pinned ? '📌 ' : ''}{post.category}</span>
+                                                    <span className="text-slate-400">{post.time}</span>
+                                                </div>
+                                                <h3 className="text-base font-bold text-slate-900">{post.title}</h3>
+                                                <p className="text-xs sm:text-sm text-slate-600 line-clamp-2">{post.content}</p>
+                                                <div className="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                                                    <span>Đăng bởi <strong>{post.author}</strong></span>
+                                                    <span className="font-mono">👍 {post.upvotes} · 💬 {post.replies.length} phản hồi</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </main>
+
+                {/* Modals */}
+                {portfolioModalOpen && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+                            <div className="flex justify-between items-center border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">Hồ sơ Năng lực Điện tử (PDF + QR)</h3>
+                                <button onClick={() => setPortfolioModalOpen(false)}>✕</button>
+                            </div>
+                            <p className="text-xs text-slate-600">Sinh viên: <strong>{currentUser.full_name}</strong> ({currentUser.student_code}) · Điểm TB: <strong className="font-mono">{mod1Metrics.weightedTotal.toFixed(2)}/10</strong></p>
+                            <div className="flex justify-end gap-2">
+                                <button onClick={() => setPortfolioModalOpen(false)} className="px-4 py-2 rounded-xl border text-xs font-semibold">Đóng</button>
+                                <button onClick={() => { setPortfolioModalOpen(false); triggerToast('Đã xuất Hồ sơ năng lực PDF + QR!', 'success'); }} className="px-4 py-2 rounded-xl bg-[#0284C7] text-white text-xs font-bold">Tải PDF + QR</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {subModalPanel && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
+                            <div className="flex justify-between items-center border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">Thay thế Giảng viên Khẩn cấp — {subModalPanel.name}</h3>
+                                <button onClick={() => setSubModalPanel(null)}>✕</button>
+                            </div>
+                            <div className="space-y-2.5">
+                                {SUBSTITUTE_LECTURERS.map(lec => (
+                                    <div key={lec.id} className="p-3 rounded-xl border flex justify-between items-center gap-2">
+                                        <div className="text-xs">
+                                            <p className="font-bold">{lec.name}</p>
+                                            <p className="text-slate-500">{lec.unit} · {lec.note}</p>
+                                        </div>
+                                        <button onClick={() => handleAssignSubstitute(subModalPanel.id, lec)} className="px-3 py-1.5 rounded-lg bg-[#0F2C59] text-white text-xs font-bold">Phân công</button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {selectedRepoProject && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 overflow-y-auto">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 my-8">
+                            <div className="flex justify-between items-start gap-3 border-b pb-3">
+                                <h3 className="font-extrabold text-base sm:text-lg text-[#0F2C59]">{selectedRepoProject.title}</h3>
+                                <button onClick={() => setSelectedRepoProject(null)}>✕</button>
+                            </div>
+                            <p className="text-xs sm:text-sm text-slate-700">{selectedRepoProject.abstract}</p>
+                            <div className="bg-amber-50 p-4 rounded-xl border border-amber-200 space-y-2">
+                                <div className="flex justify-between items-center">
+                                    <span className="font-bold text-xs text-[#0F2C59]">Trích dẫn ({citationStyle})</span>
+                                    <div className="flex gap-1">
+                                        <button onClick={() => setCitationStyle('APA')} className={`px-2.5 py-1 rounded text-xs font-bold ${citationStyle === 'APA' ? 'bg-[#0F2C59] text-white' : 'bg-white'}`}>APA 7</button>
+                                        <button onClick={() => setCitationStyle('IEEE')} className={`px-2.5 py-1 rounded text-xs font-bold ${citationStyle === 'IEEE' ? 'bg-[#0F2C59] text-white' : 'bg-white'}`}>IEEE</button>
+                                    </div>
+                                </div>
+                                {(() => {
+                                    const cit = generateCitation(selectedRepoProject, citationStyle);
+                                    return (
+                                        <p className="font-mono text-xs bg-white p-3 rounded border">
+                                            {cit.beforeTitle}{cit.italicTitle && <em>{cit.italicTitle}</em>}{cit.afterTitle}
+                                        </p>
+                                    );
+                                })()}
+                                <button onClick={() => handleCopyCitation(selectedRepoProject, citationStyle)} className="px-3 py-1.5 rounded-lg bg-[#0F2C59] text-white text-xs font-bold">
+                                    Sao chép trích dẫn {citationStyle}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {citationModalProject && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
+                            <div className="flex justify-between items-center border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">Trích dẫn nhanh ({citationStyle})</h3>
+                                <button onClick={() => setCitationModalProject(null)}>✕</button>
+                            </div>
+                            <div className="flex gap-2">
+                                <button onClick={() => setCitationStyle('APA')} className={`px-3 py-1 rounded text-xs font-bold ${citationStyle === 'APA' ? 'bg-[#0F2C59] text-white' : 'bg-slate-100'}`}>APA 7</button>
+                                <button onClick={() => setCitationStyle('IEEE')} className={`px-3 py-1 rounded text-xs font-bold ${citationStyle === 'IEEE' ? 'bg-[#0F2C59] text-white' : 'bg-slate-100'}`}>IEEE</button>
+                            </div>
+                            {(() => {
+                                const cit = generateCitation(citationModalProject, citationStyle);
+                                return <p className="font-mono text-xs bg-slate-50 p-3 rounded border">{cit.beforeTitle}{cit.italicTitle && <em>{cit.italicTitle}</em>}{cit.afterTitle}</p>;
+                            })()}
+                            <div className="flex justify-end gap-2">
+                                <button onClick={() => setCitationModalProject(null)} className="px-3 py-1.5 rounded-lg border text-xs">Đóng</button>
+                                <button onClick={() => handleCopyCitation(citationModalProject, citationStyle)} className="px-3 py-1.5 rounded-lg bg-[#0284C7] text-white text-xs font-bold">Sao chép</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {citationGuideModal && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3 text-xs sm:text-sm">
+                            <div className="flex justify-between items-center border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">Hướng dẫn Trích dẫn ULIS</h3>
+                                <button onClick={() => setCitationGuideModal(false)}>✕</button>
+                            </div>
+                            <p><strong>APA 7:</strong> Họ, T. Đ. (Năm). <em>Tên đề tài</em> [Báo cáo NCKH đạt giải ...]. Đơn vị, Trường Đại học Ngoại ngữ, ĐHQGHN. URL</p>
+                            <p><strong>IEEE:</strong> [1] T. D. Ho, “Tên đề tài,” Báo cáo NCKH đạt giải ..., Đơn vị, Trường Đại học Ngoại ngữ, ĐHQGHN, Hà Nội, Việt Nam, Năm. [Online]. Available: URL</p>
+                        </div>
+                    </div>
+                )}
+
+                {selectedTeamProject && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <form onSubmit={handleApplyProject} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
+                            <div className="flex justify-between items-start border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">{selectedTeamProject.title}</h3>
+                                <button type="button" onClick={() => setSelectedTeamProject(null)}>✕</button>
+                            </div>
+                            <p className="text-xs text-slate-600">{selectedTeamProject.short_description}</p>
+                            {selectedTeamProject.status === 'RECRUITING' && (
+                                <div className="space-y-3 text-xs sm:text-sm">
+                                    <select value={applySkill} onChange={e => setApplySkill(e.target.value)} className="w-full px-3 py-2 rounded-xl border bg-white">
+                                        {selectedTeamProject.missing_skills.map((s, i) => <option key={i} value={s}>{s}</option>)}
+                                        <option value="Hỗ trợ chuyên môn">Hỗ trợ chuyên môn</option>
+                                    </select>
+                                    <textarea required rows={3} value={applyPitch} onChange={e => setApplyPitch(e.target.value)} placeholder="Giới thiệu năng lực của bạn..." className="w-full px-3 py-2 rounded-xl border" />
+                                    <div className="flex justify-end gap-2">
+                                        <button type="button" onClick={() => setSelectedTeamProject(null)} className="px-4 py-2 rounded-xl border text-xs">Hủy</button>
+                                        <button type="submit" className="px-4 py-2 rounded-xl bg-[#0284C7] text-white text-xs font-bold">Ứng tuyển (+15đ)</button>
+                                    </div>
+                                </div>
+                            )}
+                        </form>
+                    </div>
+                )}
+
+                {createTeamModalOpen && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <form onSubmit={handleCreateTeamPost} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3 text-xs sm:text-sm">
+                            <div className="flex justify-between items-center border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">Đăng tin Tìm Đồng đội</h3>
+                                <button type="button" onClick={() => setCreateTeamModalOpen(false)}>✕</button>
+                            </div>
+                            <input required type="text" value={newProjectForm.title} onChange={e => setNewProjectForm({ ...newProjectForm, title: e.target.value })} placeholder="Tiêu đề đề tài..." className="w-full px-3 py-2 rounded-xl border" />
+                            <textarea rows={2} value={newProjectForm.short_description} onChange={e => setNewProjectForm({ ...newProjectForm, short_description: e.target.value })} placeholder="Mô tả ngắn gọn..." className="w-full px-3 py-2 rounded-xl border" />
+                            <div className="flex justify-end gap-2">
+                                <button type="button" onClick={() => setCreateTeamModalOpen(false)} className="px-4 py-2 rounded-xl border text-xs">Hủy</button>
+                                <button type="submit" className="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-xs font-bold">Đăng tin (+10đ)</button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
+                {selectedMentor && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs sm:text-sm">
+                            <div className="flex justify-between items-center border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">Gửi đề xuất tới {selectedMentor.name}</h3>
+                                <button onClick={() => setSelectedMentor(null)}>✕</button>
+                            </div>
+                            <textarea rows={3} value={mentorRequestNote} onChange={e => setMentorRequestNote(e.target.value)} placeholder="Nội dung đề xuất hướng dẫn..." className="w-full px-3 py-2 rounded-xl border" />
+                            <div className="flex justify-end gap-2">
+                                <button onClick={() => setSelectedMentor(null)} className="px-4 py-2 rounded-xl border text-xs">Hủy</button>
+                                <button onClick={() => { setSelectedMentor(null); setMentorRequestNote(''); triggerToast(`Đã gửi đề xuất tới ${selectedMentor.name}!`, 'success'); }} className="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-xs font-bold">Gửi đề xuất</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {createForumModalOpen && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+                        <form onSubmit={handleCreateForumTopic} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3 text-xs sm:text-sm">
+                            <div className="flex justify-between items-center border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">Tạo Chủ đề Diễn đàn</h3>
+                                <button type="button" onClick={() => setCreateForumModalOpen(false)}>✕</button>
+                            </div>
+                            <input required type="text" value={newForumForm.title} onChange={e => setNewForumForm({ ...newForumForm, title: e.target.value })} placeholder="Tiêu đề chủ đề..." className="w-full px-3 py-2 rounded-xl border" />
+                            <textarea required rows={3} value={newForumForm.content} onChange={e => setNewForumForm({ ...newForumForm, content: e.target.value })} placeholder="Nội dung thảo luận..." className="w-full px-3 py-2 rounded-xl border" />
+                            <div className="flex justify-end gap-2">
+                                <button type="button" onClick={() => setCreateForumModalOpen(false)} className="px-4 py-2 rounded-xl border text-xs">Hủy</button>
+                                <button type="submit" className="px-4 py-2 rounded-xl bg-[#0284C7] text-white text-xs font-bold">Đăng (+5đ)</button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
+                {selectedForumPost && (
+                    <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 overflow-y-auto">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 my-8">
+                            <div className="flex justify-between items-start border-b pb-2">
+                                <h3 className="font-bold text-[#0F2C59]">{selectedForumPost.title}</h3>
+                                <button onClick={() => setSelectedForumPost(null)}>✕</button>
+                            </div>
+                            <p className="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl">{selectedForumPost.content}</p>
+                            <div className="space-y-2">
+                                {selectedForumPost.replies.map(r => (
+                                    <div key={r.id} className={`p-3 rounded-xl border text-xs ${r.is_accepted ? 'bg-emerald-50 border-emerald-300' : 'bg-white'}`}>
+                                        <div className="flex justify-between items-center mb-1">
+                                            <strong>{r.author}</strong>
+                                            <button onClick={() => handleMarkAcceptedReply(selectedForumPost.id, r.id)} className="text-[11px] font-bold text-emerald-700 underline">
+                                                {r.is_accepted ? '✓ Hữu ích nhất (+20đ)' : 'Chọn hữu ích nhất'}
+                                            </button>
+                                        </div>
+                                        <p>{r.content}</p>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex gap-2">
+                                <input type="text" value={newReplyText} onChange={e => setNewReplyText(e.target.value)} placeholder="Viết phản hồi..." className="flex-1 px-3 py-2 rounded-xl border text-xs" />
+                                <button onClick={() => handleAddForumReply(selectedForumPost.id)} className="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-xs font-bold">Gửi</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    ReactDOM.createRoot(document.getElementById('innohub-root')).render(<InnoHubApp />);
+</script>
+
+</body>
+</html>
